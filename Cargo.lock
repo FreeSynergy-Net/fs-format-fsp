@@ -58,6 +58,7 @@ dependencies = [
  "fs-format-command-line",
  "fs-format-synonyms",
  "fs-format-target",
+ "fs-format-toml",
  "semver",
  "toml",
 ]
@@ -79,6 +80,14 @@ dependencies = [
  "fs-core-format",
  "fs-core-value",
  "fs-format-synonyms",
+]
+
+[[package]]
+name = "fs-format-toml"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "toml",
 ]
 
 [[package]]
@@ -275,10 +284,6 @@ version = "0.1.0"
 
 [[patch.unused]]
 name = "fs-format-reader"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "fs-format-toml"
 version = "0.1.0"
 
 [[patch.unused]]

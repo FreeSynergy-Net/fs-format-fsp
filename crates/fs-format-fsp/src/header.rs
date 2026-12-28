@@ -58,22 +58,21 @@ impl Role {
 /// Read the text as TOML, check the header and the role of the file; the rest of the root is left in the section.
 ///
 /// # Errors
-/// [`Fault::TooLong`], [`Fault::NotToml`], [`Fault::FormatNotFirst`], [`Fault::FormatWrong`], [`Fault::KeyMissing`] or
+/// [`Fault::TooLong`], [`Fault::NotToml`], [`Fault::FormatNotFirst`] (the first key is not `format = "fsp/1"`: a wrong version too), [`Fault::KeyMissing`] or
 /// [`Fault::WordUnknown`] for `role`, and [`Fault::RoleWrong`] when `asked` is given and the file says another role.
 pub(crate) fn open(text: &str, asked: Option<Role>) -> Result<(Role, Section), FspError> {
     if text.len() > MAX_TEXT {
         return Err(FspError::new(Fault::TooLong, ""));
     }
-    let table: Table = text
-        .parse()
-        .map_err(|_| FspError::new(Fault::NotToml, ""))?;
-    if table.keys().next().map(String::as_str) != Some("format") {
-        return Err(FspError::new(Fault::FormatNotFirst, "format"));
-    }
+    // The ONE header rule is the reader of our own files: the first key is `format` with the expected value (`fsp/1`).
+    let table: Table = fs_format_toml::parse_toml(text, FORMAT_KEY).map_err(|refused| {
+        if refused.reason == fs_format_toml::FIRST_KEY_REASON {
+            FspError::new(Fault::FormatNotFirst, "format")
+        } else {
+            FspError::new(Fault::NotToml, "")
+        }
+    })?;
     let mut root = Section::new(table, "");
-    if root.text("format")? != FORMAT_KEY {
-        return Err(FspError::new(Fault::FormatWrong, "format"));
-    }
     let role = match root.text("role")?.as_str() {
         "program" => Role::Program,
         "module" => Role::Module,

@@ -16,6 +16,7 @@ version = "0.1.0"
 fs-core-command = { version = "0.4.0", registry = "freesynergy" }
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
 fs-core-format = { version = "0.1.0", registry = "freesynergy" }
+fs-format-toml = { version = "0.1.0", registry = "freesynergy" }
 fs-format-synonyms = { version = "0.1.0", registry = "freesynergy" }
 fs-format-target = { version = "0.1.0", registry = "freesynergy" }
 fs-format-commonmark-links = { version = "0.1.0", registry = "freesynergy" }
@@ -29,7 +30,6 @@ toml = { version = "0.9", default-features = false, features = ["parse", "serde"
 fs-format-fsp = { path = "crates/fs-format-fsp", version = "0.1.0", registry = "freesynergy" }
 fs-format-mcp = { version = "0.1.0", registry = "freesynergy" }
 fs-format-reader = { version = "0.1.0", registry = "freesynergy" }
-fs-format-toml = { version = "0.1.0", registry = "freesynergy" }
 fs-object-path = { version = "0.1.0", registry = "freesynergy" }
 
 [workspace.lints.rust]

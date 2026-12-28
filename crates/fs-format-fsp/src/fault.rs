@@ -38,8 +38,6 @@ faults! {
     WordWrittenTwice => "word-written-twice", "word_written name given twice";
     /// `format` is not the first key of the file.
     FormatNotFirst => "format-not-first", "format is not the first key";
-    /// `format` is not `fsp/1`.
-    FormatWrong => "format-wrong", "format is not fsp/1";
     /// The file has a role other than the one asked for (a program file read as a module sheet, or the reverse).
     RoleWrong => "role-wrong", "file has another role than asked";
     /// A section of the other role: a program file with a module-only section, or a module file with a program-only one.
