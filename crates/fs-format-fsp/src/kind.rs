@@ -220,8 +220,9 @@ pub struct KindSource {
     pub computed: Vec<(String, ComputedWord)>,
     /// The reference fields (`on_gone`) and how the column reads while the record it points at is in the trash, purged or not visible to the reader.
     pub on_gone: Vec<(String, GoneWord)>,
-    /// The ONE reference field (`follows = true`; required, read-only, pointing at a kind of the same sheet) by which a record FOLLOWS its parent: the host
-    /// hides the record while the parent is in the trash, purged or not visible, shows it again on a restore, and removes it when the parent is purged.
+    /// The ONE reference field (`follows = true`; required, read-only, pointing at a kind of the same sheet) by which a record FOLLOWS its parent. While the
+    /// parent is in the trash, purged or not visible, the host READS the record as absent (no write); it shows again on a restore. After a PURGE the host's own
+    /// sweep removes the followers: that is an act of the host, not part of the unit of a word, and it is the host's rule, not this reader's.
     pub follows: Option<String>,
     /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
     pub one_per_owner: bool,
