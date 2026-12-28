@@ -77,6 +77,8 @@ fn spaces(kinds: &[KindSource]) -> Result<(), FspError> {
             Some(Fault::NameSpaceUniqueDiffers)
         } else if name_type(first, other) != name_type(kind, member) {
             Some(Fault::NameSpaceNameRoleDiffers)
+        } else if other.format_role.is_some() != member.format_role.is_some() {
+            Some(Fault::NameSpaceFormatRoleDiffers)
         } else {
             None
         };

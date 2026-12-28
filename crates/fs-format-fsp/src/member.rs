@@ -59,6 +59,8 @@ pub struct Member {
     pub name_role: String,
     /// The optional `integer` field the host uses for sparse order keys.
     pub order_role: Option<String>,
+    /// The optional field (`text`, `name` or `choice`, required) that holds the PATH FORMAT of the root: the format cannot change while members exist.
+    pub format_role: Option<String>,
     /// How names are compared.
     pub compare_key: CompareKey,
     /// The fields (normally the name-role field) that must be unique per parent, compared by `compare_key`; never empty

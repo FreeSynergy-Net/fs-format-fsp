@@ -2,7 +2,7 @@
 //!
 //! Pattern: Interpreter - the keys are taken once; Specification - each named field has the type the role needs.
 //!
-//! The keys are `member-of`, `parent`, `name-role`, `order-role`, `compare-key`, `unique-in-parent` and `name-space`. A
+//! The keys are `member-of`, `parent`, `name-role`, `order-role`, `format-role`, `compare-key`, `unique-in-parent` and `name-space`. A
 //! kind with none of them is no member. Without `member-of`, `parent`, `unique-in-parent` and `name-space` have their own
 //! faults; `name-role`, `order-role` and `compare-key` are `key-unknown`. A name-role field that is missing, or is not
 //! required, or is not text or name, is `member-name-role-missing` or `member-name-role-type`.
@@ -17,6 +17,7 @@ pub(crate) fn read(section: &mut Section, kind: &KindSource) -> Result<Option<Me
     let parent = checked_optional(section, "parent", names::field_name)?;
     let name_role = checked_optional(section, "name-role", names::field_name)?;
     let order_role = checked_optional(section, "order-role", names::field_name)?;
+    let format_role = checked_optional(section, "format-role", names::field_name)?;
     let compare = section.optional_text("compare-key")?;
     let given = section.has("unique-in-parent");
     let unique = checked_texts(
@@ -41,6 +42,7 @@ pub(crate) fn read(section: &mut Section, kind: &KindSource) -> Result<Option<Me
             ),
             (name_role.is_some(), "name-role", Fault::KeyUnknown),
             (order_role.is_some(), "order-role", Fault::KeyUnknown),
+            (format_role.is_some(), "format-role", Fault::KeyUnknown),
             (compare.is_some(), "compare-key", Fault::KeyUnknown),
         ];
         return match refusal.iter().find(|(present, _, _)| *present) {
@@ -56,6 +58,9 @@ pub(crate) fn read(section: &mut Section, kind: &KindSource) -> Result<Option<Me
         return Err(section.error(Fault::MemberNameRoleMissing, "name-role"));
     };
     check_name_role(section, kind, &name_role)?;
+    if let Some(format) = &format_role {
+        check_format_role(section, kind, format)?;
+    }
     if let Some(order) = &order_role {
         let is_integer = field_type(kind, order) == Some(&FieldType::Int);
         if !is_integer {
@@ -78,6 +83,7 @@ pub(crate) fn read(section: &mut Section, kind: &KindSource) -> Result<Option<Me
         parent,
         name_role,
         order_role,
+        format_role,
         compare_key,
         unique_in_parent: unique,
         name_space,
@@ -121,6 +127,20 @@ fn check_name_role(section: &Section, kind: &KindSource, name: &str) -> Result<(
     let text = matches!(field.field_type, FieldType::Text | FieldType::Name);
     if !text || !field.required {
         return Err(section.error(Fault::MemberNameRoleType, "name-role"));
+    }
+    Ok(())
+}
+
+fn check_format_role(section: &Section, kind: &KindSource, name: &str) -> Result<(), FspError> {
+    let Some(field) = kind.fields.iter().find(|f| f.name == name) else {
+        return Err(section.error(Fault::MemberFormatRoleMissing, "format-role"));
+    };
+    let fits = matches!(
+        field.field_type,
+        FieldType::Text | FieldType::Name | FieldType::Enum(_)
+    );
+    if !fits || !field.required {
+        return Err(section.error(Fault::MemberFormatRoleType, "format-role"));
     }
     Ok(())
 }

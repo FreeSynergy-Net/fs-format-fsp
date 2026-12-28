@@ -150,6 +150,12 @@ faults! {
     MemberNameRoleMissing => "member-name-role-missing", "member kind without a name-role field";
     /// The name-role field is not a required text or name field.
     MemberNameRoleType => "member-name-role-type", "name-role is no required text or name field";
+    /// `format-role` names a field the kind does not have.
+    MemberFormatRoleMissing => "member-format-role-missing", "format-role names no field of the kind";
+    /// `format-role` names a field that is not a required text, name or choice field.
+    MemberFormatRoleType => "member-format-role-type", "format-role is no required text, name or choice field";
+    /// Kinds of one name space differ in their `format-role`.
+    NameSpaceFormatRoleDiffers => "name-space-format-role-differs", "name space kinds differ in the format-role";
     /// The order-role names no field, or a field that is no integer.
     MemberOrderRoleType => "member-order-role-type", "order-role is no integer field";
     /// `unique-in-parent` lists a name that is no field of the kind.

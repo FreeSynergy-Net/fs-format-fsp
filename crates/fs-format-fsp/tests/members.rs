@@ -14,6 +14,7 @@ fn a_full_member_kind_parses_to_the_member_value() {
         parent: "folder".to_owned(),
         name_role: "title".to_owned(),
         order_role: Some("rank".to_owned()),
+        format_role: None,
         compare_key: CompareKey::Case,
         unique_in_parent: vec!["title".to_owned()],
         name_space: Some("entries".to_owned()),
