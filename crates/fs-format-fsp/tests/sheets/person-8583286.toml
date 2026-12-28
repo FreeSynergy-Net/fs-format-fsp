@@ -1,0 +1,563 @@
+module = "person"
+contract = "person"
+contract_version = "0.0.5"
+scope = "own-contract"
+form_source_level = 1
+rights = "owner-only"
+
+[[commands]]
+capability = "me.create"
+object = "Person"
+activity = "Create"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.me-create"
+access = "write"
+help = { text = "person.help.me-create", topic = "person-me-create" }
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+group = "person.group.contact"
+label = "person.name"
+hint = "person.hint.name"
+order = 1
+
+[[commands]]
+capability = "person.profile.create"
+object = "Profile"
+activity = "Create"
+call = "FormSource.invoke"
+label = "person.cmd.profile-create"
+access = "write"
+help = { text = "person.help.profile-create", topic = "person-profile-create" }
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+group = "person.group.contact"
+label = "person.name"
+hint = "person.hint.name"
+order = 1
+
+[[commands.params]]
+path = "email"
+type = "text"
+field = "emails"
+group = "person.group.contact"
+label = "person.param.email"
+hint = "person.hint.email"
+order = 2
+
+[[commands.params]]
+path = "phone"
+type = "text"
+field = "phones"
+group = "person.group.contact"
+label = "person.param.phone"
+hint = "person.hint.phone"
+order = 3
+
+[[commands.params]]
+path = "organization"
+type = "text"
+field = "organizations"
+group = "person.group.work"
+label = "person.param.organization"
+hint = "person.hint.organization"
+order = 4
+
+[[commands.params]]
+path = "title"
+type = "text"
+field = "titles"
+group = "person.group.work"
+label = "person.param.title"
+hint = "person.hint.title"
+order = 5
+
+[[commands.params]]
+path = "address"
+type = "text"
+field = "addresses"
+group = "person.group.address"
+label = "person.param.address"
+hint = "person.hint.address"
+order = 6
+
+[[commands.params]]
+path = "notes"
+type = "multiline"
+group = "person.group.notes"
+label = "person.param.notes"
+hint = "person.hint.notes"
+order = 7
+
+[[commands.params]]
+path = "describes"
+type = "text"
+label = "person.describes"
+hint = "person.hint.describes"
+order = 8
+
+[[commands]]
+capability = "person.update"
+object = "Profile"
+activity = "Update"
+call = "FormSource.invoke"
+label = "person.cmd.update"
+access = "write"
+expect = "required"
+help = { text = "person.help.update", topic = "person-update" }
+
+[[commands.params]]
+path = "name"
+type = "text"
+group = "person.group.contact"
+label = "person.name"
+hint = "person.hint.update-name"
+order = 1
+
+[[commands.params]]
+path = "email"
+type = "text"
+field = "emails"
+group = "person.group.contact"
+label = "person.param.email"
+hint = "person.hint.update-email"
+order = 2
+
+[[commands.params]]
+path = "phone"
+type = "text"
+field = "phones"
+group = "person.group.contact"
+label = "person.param.phone"
+hint = "person.hint.update-phone"
+order = 3
+
+[[commands.params]]
+path = "organization"
+type = "text"
+field = "organizations"
+group = "person.group.work"
+label = "person.param.organization"
+hint = "person.hint.update-organization"
+order = 4
+
+[[commands.params]]
+path = "title"
+type = "text"
+field = "titles"
+group = "person.group.work"
+label = "person.param.title"
+hint = "person.hint.update-title"
+order = 5
+
+[[commands.params]]
+path = "address"
+type = "text"
+field = "addresses"
+group = "person.group.address"
+label = "person.param.address"
+hint = "person.hint.update-address"
+order = 6
+
+[[commands.params]]
+path = "notes"
+type = "multiline"
+group = "person.group.notes"
+label = "person.param.notes"
+hint = "person.hint.update-notes"
+order = 7
+
+[[commands]]
+capability = "person.me.choose"
+object = "Profile"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.me-choose"
+access = "write"
+help = { text = "person.help.me-choose", topic = "person-me-choose" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+required = true
+label = "person.param.me-choose-id"
+hint = "person.hint.me-choose-id"
+order = 1
+
+[[commands]]
+capability = "person.delete"
+object = "Profile"
+activity = "Delete"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.delete"
+access = "delete"
+expect = "required"
+question = "person.ask.delete"
+help = { text = "person.help.delete", topic = "person-delete" }
+
+[[commands]]
+capability = "actor.kind.change"
+object = "Profile"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.kind-change"
+access = "write"
+expect = "required"
+help = { text = "person.help.kind-change", topic = "person-kind-change" }
+
+[[commands.params]]
+path = "to"
+type = "text"
+label = "person.param.kind-to"
+hint = "person.hint.kind-to"
+order = 1
+
+[[commands.params]]
+path = "reason"
+type = "text"
+label = "person.param.kind-reason"
+hint = "person.hint.kind-reason"
+order = 2
+
+[[commands]]
+capability = "person.facts"
+object = "Person"
+activity = "View"
+call = "FormSource.invoke"
+label = "person.cmd.facts"
+access = "read"
+seat_only = true
+help = { text = "person.help.facts", topic = "person-facts" }
+params = []
+
+[[commands]]
+capability = "people.names.get"
+object = "Person"
+activity = "View"
+call = "FormSource.invoke"
+label = "person.cmd.names-get"
+access = "read"
+help = { text = "person.help.names-get", topic = "person-names-get" }
+
+[[commands.params]]
+path = "ref"
+type = "text"
+required = true
+order = 1
+label = "person.param.names-ref"
+hint = "person.hint.names-ref"
+
+[[commands]]
+capability = "people.names.find"
+object = "Person"
+activity = "View"
+call = "FormSource.invoke"
+label = "person.cmd.names-find"
+access = "read"
+help = { text = "person.help.names-find", topic = "person-names-find" }
+
+[[commands.params]]
+path = "text"
+type = "text"
+order = 1
+label = "person.param.search-text"
+hint = "person.hint.search-text"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+order = 2
+label = "person.param.limit"
+hint = "person.hint.limit"
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+order = 3
+label = "person.param.names-cursor"
+hint = "person.hint.names-cursor"
+
+[[commands]]
+capability = "people.get"
+object = "Person"
+activity = "View"
+reads = "get"
+access = "read"
+label = "person.cmd.people-get"
+help = { text = "person.help.people-get", topic = "person-people-get" }
+params = []
+
+[[commands]]
+capability = "people.list"
+object = "Person"
+activity = "View"
+reads = "list"
+access = "read"
+label = "person.cmd.people-list"
+help = { text = "person.help.people-list", topic = "person-people-list" }
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+order = 1
+label = "person.param.limit"
+hint = "person.hint.limit"
+
+[[commands]]
+capability = "people.search"
+object = "Person"
+activity = "View"
+reads = "search"
+access = "read"
+label = "person.cmd.people-search"
+help = { text = "person.help.people-search", topic = "person-people-search" }
+
+[[commands.params]]
+path = "text"
+type = "text"
+required = true
+order = 1
+label = "person.param.search-text"
+hint = "person.hint.search-text"
+
+[[commands.params]]
+path = "limit"
+type = "number"
+min = 1
+order = 2
+label = "person.param.limit"
+hint = "person.hint.limit"
+
+[[kinds]]
+kind = "people"
+object = "Person"
+ai_access = "no"
+sees = [{ published = true }]
+sets = [{ set = "records.read", version = 1 }]
+
+[[kinds.field]]
+name = "actorKind"
+basic = "text"
+read_only = true
+label = "person.actor-kind"
+
+[[kinds]]
+kind = "profile"
+object = "ContactProfile"
+extends = ["Profile"]
+ai_access = "no"
+label = "person.profile"
+names = "name"
+sets = [{ set = "records", version = 1 }, { set = "records.trash", version = 1 }]
+absent = [
+  { function = "delete", reason = "person.absent.delete" },
+]
+words = [
+  { word = "purge", human_only = true, expect = "required", ask = "person.ask.delete" },
+]
+
+[[kinds.field]]
+name = "name"
+basic = "text"
+required = true
+label = "person.name"
+
+[[kinds.field]]
+name = "emails"
+basic = "text"
+multiple = true
+label = "person.param.email"
+
+[[kinds.field]]
+name = "phones"
+basic = "text"
+multiple = true
+label = "person.param.phone"
+
+[[kinds.field]]
+name = "organizations"
+basic = "text"
+multiple = true
+label = "person.param.organization"
+
+[[kinds.field]]
+name = "titles"
+basic = "text"
+multiple = true
+label = "person.param.title"
+
+[[kinds.field]]
+name = "addresses"
+basic = "text"
+multiple = true
+label = "person.param.address"
+
+[[kinds.field]]
+name = "notes"
+basic = "multilineText"
+label = "person.param.notes"
+
+[[kinds.field]]
+name = "describes"
+basic = "reference"
+target = "Person"
+read_only = true
+label = "person.describes"
+
+[[kinds.field]]
+name = "actorKind"
+basic = "text"
+read_only = true
+label = "person.actor-kind"
+
+[[kinds.field]]
+name = "actorKindReason"
+basic = "text"
+read_only = true
+label = "person.actor-kind-reason"
+
+[[commands]]
+capability = "person.ai.create"
+object = "Person"
+activity = "Create"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.ai-create"
+access = "write"
+help = { text = "person.help.ai-create", topic = "person-ai-create" }
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+label = "person.param.ai-name"
+hint = "person.hint.ai-name"
+order = 1
+
+[[commands.params]]
+path = "holder"
+type = "text"
+required = true
+label = "person.param.ai-holder"
+hint = "person.hint.ai-holder"
+order = 2
+
+[[commands.params]]
+path = "transport"
+source = { form = "ai-choices@1.0.0", scope = "transport" }
+type = "text"
+required = true
+label = "person.param.ai-transport"
+hint = "person.hint.ai-transport"
+order = 3
+
+[[commands.params]]
+path = "model"
+source = { form = "ai-choices@1.0.0", scope = "model" }
+type = "text"
+required = true
+label = "person.param.ai-model"
+hint = "person.hint.ai-model"
+order = 4
+
+[[commands.params]]
+path = "role"
+source = { form = "ai-choices@1.0.0", scope = "role" }
+type = "text"
+required = true
+label = "person.param.ai-role"
+hint = "person.hint.ai-role"
+order = 5
+
+[[commands]]
+capability = "person.ai.rename"
+object = "Person"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.ai-rename"
+access = "write"
+help = { text = "person.help.ai-rename", topic = "person-ai-rename" }
+
+[[commands.params]]
+path = "name"
+type = "text"
+required = true
+label = "person.param.ai-name"
+hint = "person.hint.ai-name"
+order = 1
+
+[[commands]]
+capability = "person.ai.set-transport"
+object = "Person"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.ai-set-transport"
+access = "write"
+help = { text = "person.help.ai-set-transport", topic = "person-ai-set-transport" }
+
+[[commands.params]]
+path = "transport"
+source = { form = "ai-choices@1.0.0", scope = "transport" }
+type = "text"
+required = true
+label = "person.param.ai-transport"
+hint = "person.hint.ai-transport"
+order = 1
+
+[[commands]]
+capability = "person.ai.set-model"
+object = "Person"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.ai-set-model"
+access = "write"
+help = { text = "person.help.ai-set-model", topic = "person-ai-set-model" }
+
+[[commands.params]]
+path = "model"
+source = { form = "ai-choices@1.0.0", scope = "model" }
+type = "text"
+required = true
+label = "person.param.ai-model"
+hint = "person.hint.ai-model"
+order = 1
+
+[[commands]]
+capability = "person.ai.set-role"
+object = "Person"
+activity = "Update"
+human_only = true
+call = "FormSource.invoke"
+label = "person.cmd.ai-set-role"
+access = "write"
+help = { text = "person.help.ai-set-role", topic = "person-ai-set-role" }
+
+[[commands.params]]
+path = "role"
+source = { form = "ai-choices@1.0.0", scope = "role" }
+type = "text"
+required = true
+label = "person.param.ai-role"
+hint = "person.hint.ai-role"
+order = 1
+
+[projections.names]
+words = ["people.names.get", "people.names.find", "person.facts"]
+kinds = [
+  { kind = "profile", fields = ["name", "describes", "actorKind"] },
+  { kind = "people", fields = ["actorKind"] },
+]

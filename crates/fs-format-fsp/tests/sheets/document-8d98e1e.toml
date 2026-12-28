@@ -1,0 +1,32 @@
+module = "document"
+contract = "document"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["documents"]
+commands = []
+host = ">= 0.4"
+rights = "owner-only"
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.7.0" }]
+
+[[kinds]]
+kind = "documents"
+ai_access = "no"
+sees = { via = "author" }
+object = "Writing"
+forms = ["documents@1.0.0"]
+names = "name"
+label = "document.document"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+words = [
+  { word = "create", human_only = true },
+  { word = "update", human_only = true },
+  { word = "delete", human_only = true, expect = "required", ask = "document.ask.delete" },
+]
+field = [
+  { name = "name", basic = "text", required = true, label = "document.name" },
+  { name = "content", basic = "multilineText", label = "document.content" },
+  { name = "mediaType", basic = "mediaType", read_only = true, label = "document.media-type" },
+  { name = "author", basic = "reference", target = "Person", read_only = true, label = "document.author" },
+  { name = "labels", basic = "text", multiple = true, label = "document.labels" },
+]

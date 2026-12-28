@@ -1,0 +1,27 @@
+[package]
+name = "fs-format-fsp"
+description = "The FreeSynergy.Program format (fsp/1): one file type with two roles, the program description and the module sheet, text to one checked value"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+readme = "README.md"
+
+[dependencies]
+fs-core-format.workspace = true
+fs-core-command.workspace = true
+fs-format-finding.workspace = true
+fs-format-synonyms.workspace = true
+fs-core-value.workspace = true
+semver.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+fs-format-command-line.workspace = true
+fs-format-target.workspace = true
+
+[lints]
+workspace = true
