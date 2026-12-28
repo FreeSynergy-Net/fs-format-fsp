@@ -35,7 +35,7 @@ fn an_unknown_computed_word_is_refused() {
     let field = "{ name = \"describes\", basic = \"text\", read_only = true, computed = \"now\" }";
     assert_eq!(
         refused(&with("word_written = [\"describes\"]", field)),
-        at(Fault::ComputedUnknown, "kinds[0].field[0].computed")
+        at(Fault::ComputedUnknown, "kinds[0].field[1].computed")
     );
 }
 

@@ -90,28 +90,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         )?,
         member: None,
     };
-    for item in read {
-        match item {
-            ReadField::Part(part) => source.parts.push(part),
-            ReadField::Plain {
-                data,
-                read_only,
-                target,
-                computed,
-            } => {
-                if let Some(word) = computed {
-                    source.computed.push((data.name.clone(), word));
-                }
-                if read_only {
-                    source.read_only.push(data.name.clone());
-                }
-                if let Some(target) = target {
-                    source.refs.push((data.name.clone(), target));
-                }
-                source.fields.push(data);
-            }
-        }
-    }
+    spread(&mut source, read);
     // A kind that extends another takes its title from the parent when it declares none: the host checks the name after it has resolved
     // `extends` (a name that no ancestor supplies is refused there). A kind without `extends` must declare its title itself.
     if source.extends.is_empty() && !source.fields.iter().any(|f| f.name == source.title) {
@@ -139,6 +118,32 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
     let policies = policies(&mut section, &key)?;
     section.finish()?;
     Ok((source, policies))
+}
+
+/// Sorts the fields as read into the lists of the kind: parts, read-only names, reference targets, computed columns and the plain fields.
+fn spread(source: &mut KindSource, read: Vec<ReadField>) {
+    for item in read {
+        match item {
+            ReadField::Part(part) => source.parts.push(part),
+            ReadField::Plain {
+                data,
+                read_only,
+                target,
+                computed,
+            } => {
+                if let Some(word) = computed {
+                    source.computed.push((data.name.clone(), word));
+                }
+                if read_only {
+                    source.read_only.push(data.name.clone());
+                }
+                if let Some(target) = target {
+                    source.refs.push((data.name.clone(), target));
+                }
+                source.fields.push(data);
+            }
+        }
+    }
 }
 
 fn sets(section: &mut Section) -> Result<Vec<WordSet>, FspError> {
