@@ -10,7 +10,8 @@ use fs_core_value::MediaType;
 
 /// A declaration that can say whether it handles a media type.
 pub trait Declared {
-    /// Whether this declaration handles things of this media type.
+    /// Whether this declaration handles things of this media type. The CALLER must have proven the type from the bytes: ask only with the media
+    /// types of counting candidates, which is what `fs_formats_finding::handled_by` does (use it; a name or a claim alone never proves a type).
     fn answers(&self, media_type: &MediaType) -> bool;
 }
 
