@@ -73,6 +73,8 @@ pub(crate) fn open(text: &str, asked: Option<Role>) -> Result<(Role, Section), F
         }
     })?;
     let mut root = Section::new(table, "");
+    // the key is read here so that the section does not count it as unknown; the reader above has checked its value
+    root.text("format")?;
     let role = match root.text("role")?.as_str() {
         "program" => Role::Program,
         "module" => Role::Module,
