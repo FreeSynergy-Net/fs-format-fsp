@@ -132,6 +132,12 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
     } else {
         None
     };
+    if computed.is_some() && !read_only {
+        return Err(section.error(Fault::ComputedNotReadOnly, "computed"));
+    }
+    if computed.is_some() && !matches!(data.field_type, FieldType::Text | FieldType::Name) {
+        return Err(section.error(Fault::ComputedTypeWrong, "computed"));
+    }
     let multiple = section.flag("multiple")?;
     let max = section.number("max", 1, i64::from(MAX_PART_ROWS))?;
     let read = if multiple {

@@ -60,3 +60,15 @@ fn one_per_owner_is_a_flag() {
         Fault::TypeWrong
     );
 }
+
+#[test]
+fn a_computed_column_is_read_only_and_holds_an_id() {
+    let writable = "{ name = \"describes\", basic = \"text\", computed = \"actor\" }";
+    assert_eq!(refused(&with("", writable)).0, Fault::ComputedNotReadOnly);
+    let number =
+        "{ name = \"describes\", basic = \"integer\", read_only = true, computed = \"actor\" }";
+    assert_eq!(
+        refused(&with("word_written = [\"describes\"]", number)).0,
+        Fault::ComputedTypeWrong
+    );
+}

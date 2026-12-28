@@ -198,4 +198,8 @@ faults! {
     ComputedUnknown => "computed-unknown", "computed names a word the host does not fill";
     /// A `computed` column is not listed in `word_written` (a computed value is written by the module's own word only).
     ComputedNotWordWritten => "computed-not-word-written", "computed column is not word_written";
+    /// A `computed` column is not `read_only` (two locks for one rule: a generic word must refuse it).
+    ComputedNotReadOnly => "computed-not-read-only", "computed column is not read-only";
+    /// A `computed = "actor"` column has a type that cannot hold an actor id (a text or name field does).
+    ComputedTypeWrong => "computed-type-wrong", "computed column cannot hold the value";
 }
