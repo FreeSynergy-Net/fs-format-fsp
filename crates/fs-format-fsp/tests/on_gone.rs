@@ -46,3 +46,12 @@ fn no_on_gone_key_is_an_empty_list() {
     let parsed = parse_module(&with("{ name = \"note\", basic = \"text\" }")).unwrap();
     assert_eq!(parsed.kinds[0].on_gone.len(), 0);
 }
+
+#[test]
+fn on_gone_on_a_required_field_is_refused() {
+    let field = "{ name = \"person\", basic = \"reference\", target = \"Person\", required = true, on_gone = \"clear\" }";
+    assert_eq!(
+        common::refused(&with(field)),
+        at(Fault::OnGoneRequired, "kinds[0].field[1].on_gone")
+    );
+}

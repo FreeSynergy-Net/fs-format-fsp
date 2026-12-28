@@ -204,4 +204,6 @@ faults! {
     OnGoneUnknown => "on-gone-unknown", "on_gone names a word the host does not know";
     /// `on_gone` stands on a field that is not a reference.
     OnGoneNotRef => "on-gone-not-ref", "on_gone is only for a reference field";
+    /// `on_gone` stands on a `required` field: the host would have to empty a column that may never be empty.
+    OnGoneRequired => "on-gone-required", "on_gone cannot empty a required field";
 }

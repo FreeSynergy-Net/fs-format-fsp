@@ -267,7 +267,8 @@ impl ComputedWord {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum GoneWord {
-    /// The host empties the column in the same unit; the owning record stays live.
+    /// The host empties the column in the same unit when the record it points at goes to the trash or is purged; the owning record stays live.
+    /// The clear is one-way: a restore of the pointed record does not fill the column again, and the unit log names the cleared column.
     Clear,
 }
 
