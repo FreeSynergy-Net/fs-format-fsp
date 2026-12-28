@@ -48,11 +48,13 @@ fn no_on_gone_key_is_an_empty_list() {
 }
 
 #[test]
-fn on_gone_on_a_required_field_is_refused() {
+fn on_gone_on_a_required_reference_is_accepted() {
+    // `required` governs the write (never written without a live target), `on_gone` the read (it may read empty while the target is gone).
     let field = "{ name = \"person\", basic = \"reference\", target = \"Person\", required = true, on_gone = \"clear\" }";
+    let parsed = parse_module(&with(field)).unwrap();
     assert_eq!(
-        common::refused(&with(field)),
-        at(Fault::OnGoneRequired, "kinds[0].field[1].on_gone")
+        parsed.kinds[0].on_gone,
+        [("person".to_owned(), GoneWord::Clear)]
     );
 }
 

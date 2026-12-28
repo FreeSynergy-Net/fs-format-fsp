@@ -268,7 +268,7 @@ impl ComputedWord {
 #[non_exhaustive]
 pub enum GoneWord {
     /// A READ rule: the column reads empty while the record it points at is in the trash, purged or not visible to the reader. The stored id stays and
-    /// shows again when the pointed record is restored; nothing is written at trash time. The owning record stays live.
+    /// shows again when the pointed record is restored; nothing is written at trash time. The owning record stays live. A `required` reference may read empty while its target is gone; it is never WRITTEN empty (`required` governs the write, `on_gone` the read).
     Clear,
 }
 

@@ -143,9 +143,6 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
         if data.field_type != FieldType::Ref {
             return Err(section.error(Fault::OnGoneNotRef, "on_gone"));
         }
-        if data.required {
-            return Err(section.error(Fault::OnGoneRequired, "on_gone"));
-        }
         let word = section.text("on_gone")?;
         Some(
             GoneWord::from_word(&word)
