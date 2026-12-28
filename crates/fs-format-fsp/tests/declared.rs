@@ -1,7 +1,6 @@
-//! The service declaration and the question every format declaration answers: host patterns, faults, and "do you handle what was found?".
+//! The service declaration and the question every format declaration answers: host patterns, faults, and "do you handle this media type?".
 
 use fs_core_format::{FormatSpec, MagicRule, SpecFault};
-use fs_format_finding::{PackageId, Source, find};
 use fs_core_value::{CheckedName, KindKey, MediaType};
 use fs_format_fsp::{Declared, HostPattern, ServiceSpec};
 
@@ -60,19 +59,10 @@ fn a_service_serves_only_the_hosts_it_names() {
 }
 
 #[test]
-fn a_format_answers_a_finding_only_when_the_bytes_prove_its_type() {
+fn a_format_answers_for_its_own_media_type_only() {
     let mut pdf = FormatSpec::new(media("application/pdf"));
     pdf.reads = true;
     pdf.magic = vec![MagicRule::exact(0, b"%PDF-")];
-    let package = PackageId::new("pdf-reader").expect("a package identity");
-    let sources = [Source::installed(package, &pdf)];
-    let proven = find(&sources, b"%PDF-1.7 ...", Some("a.pdf"), None);
-    assert!(pdf.answers(&proven));
-    let by_name_only = find(&sources, b"plain text", Some("a.pdf"), None);
-    assert!(
-        !pdf.answers(&by_name_only),
-        "a name never counts against other bytes"
-    );
-    let other = FormatSpec::new(media("image/png"));
-    assert!(!other.answers(&proven));
+    assert!(pdf.answers(&media("application/pdf")));
+    assert!(!pdf.answers(&media("image/png")));
 }

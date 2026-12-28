@@ -49,14 +49,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-format-finding"
-version = "0.1.0"
-dependencies = [
- "fs-core-format",
- "fs-core-value",
-]
-
-[[package]]
 name = "fs-format-fsp"
 version = "0.1.0"
 dependencies = [
@@ -64,7 +56,6 @@ dependencies = [
  "fs-core-format",
  "fs-core-value",
  "fs-format-command-line",
- "fs-format-finding",
  "fs-format-synonyms",
  "fs-format-target",
  "semver",
@@ -268,6 +259,10 @@ source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=d17fbc6262
 
 [[patch.unused]]
 name = "fs-format-commonmark-links"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-format-finding"
 version = "0.1.0"
 
 [[patch.unused]]
