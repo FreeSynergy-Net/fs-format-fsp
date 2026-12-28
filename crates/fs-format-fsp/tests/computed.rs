@@ -42,7 +42,7 @@ fn an_unknown_computed_word_is_refused() {
 #[test]
 fn no_computed_key_is_an_empty_list() {
     let parsed = parse_module(&with("", "{ name = \"note\", basic = \"text\" }")).unwrap();
-    assert!(parsed.kinds[0].computed.is_empty());
+    assert_eq!(parsed.kinds[0].computed.len(), 0);
 }
 
 #[test]
