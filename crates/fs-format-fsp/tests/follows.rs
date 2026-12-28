@@ -66,3 +66,22 @@ fn follows_on_a_multiple_reference_is_refused() {
     let field = "{ name = \"folders\", basic = \"reference\", target = \"Folder\", required = true, read_only = true, follows = true, multiple = true, max = 2 }";
     assert_eq!(refused(&with(field)).0, Fault::MultipleUnsupported);
 }
+
+#[test]
+fn a_kind_that_follows_itself_is_refused() {
+    let field = "{ name = \"parent\", basic = \"reference\", target = \"Note\", required = true, read_only = true, follows = true }";
+    assert_eq!(
+        refused(&sheet("", "", &[field], "")),
+        at(Fault::FollowsCycle, "kinds[0].field")
+    );
+}
+
+#[test]
+fn two_kinds_that_follow_each_other_are_refused() {
+    let tail = "\n[[kinds]]\nkind = \"folders\"\nobject = \"Folder\"\nnames = \"title\"\nfield = [\n  { name = \"title\", basic = \"text\", required = true },\n  { name = \"note\", basic = \"reference\", target = \"Note\", required = true, read_only = true, follows = true },\n]\n";
+    let field = "{ name = \"folder\", basic = \"reference\", target = \"Folder\", required = true, read_only = true, follows = true }";
+    assert_eq!(
+        refused(&sheet("", "", &[field], tail)).0,
+        Fault::FollowsCycle
+    );
+}

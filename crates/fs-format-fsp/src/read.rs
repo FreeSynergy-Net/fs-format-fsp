@@ -182,7 +182,41 @@ fn check_follows(kinds: &[KindSource]) -> Result<(), FspError> {
             ));
         }
     }
+    for (at, kind) in kinds.iter().enumerate() {
+        if follows_circle(kinds, kind) {
+            return Err(FspError::new(
+                Fault::FollowsCycle,
+                format!("kinds[{at}].field"),
+            ));
+        }
+    }
     Ok(())
+}
+
+/// Whether walking the `follows` parents from `start` comes back to `start` (a kind follows one parent at most, so the walk is a chain).
+fn follows_circle(kinds: &[KindSource], start: &KindSource) -> bool {
+    let mut current = start;
+    for _ in 0..kinds.len() {
+        let Some(field) = &current.follows else {
+            return false;
+        };
+        let Some(target) = current
+            .refs
+            .iter()
+            .find(|(name, _)| name == field)
+            .map(|(_, target)| target)
+        else {
+            return false;
+        };
+        let Some(next) = kinds.iter().find(|k| &k.kind == target) else {
+            return false;
+        };
+        if next.kind == start.kind {
+            return true;
+        }
+        current = next;
+    }
+    false
 }
 
 fn check_kinds(kinds: &[KindSource]) -> Result<(), FspError> {

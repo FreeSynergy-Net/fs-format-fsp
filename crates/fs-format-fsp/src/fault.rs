@@ -214,4 +214,6 @@ faults! {
     FollowsTargetOutside => "follows-target-outside", "follows needs a parent kind of the same sheet";
     /// A kind has two `follows` fields (at most one).
     FollowsTwice => "follows-twice", "a kind has at most one follows field";
+    /// The `follows` of the kinds of a sheet make a circle (a kind follows itself, or A follows B and B follows A).
+    FollowsCycle => "follows-cycle", "the follows of the kinds make a circle";
 }
