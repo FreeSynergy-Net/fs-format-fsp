@@ -218,7 +218,7 @@ pub struct KindSource {
     /// The columns the HOST fills from the stamp of the call (`computed`), each with the word that names its source; every one is also in
     /// `word_written`. A caller or module that gives such a column is refused by the host.
     pub computed: Vec<(String, ComputedWord)>,
-    /// The reference fields (`on_gone`) and what the host does with the column when the record it points at goes to the trash or is purged.
+    /// The reference fields (`on_gone`) and how the column reads while the record it points at is in the trash, purged or not visible to the reader.
     pub on_gone: Vec<(String, GoneWord)>,
     /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
     pub one_per_owner: bool,
