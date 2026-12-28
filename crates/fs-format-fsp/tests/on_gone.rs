@@ -55,3 +55,10 @@ fn on_gone_on_a_required_field_is_refused() {
         at(Fault::OnGoneRequired, "kinds[0].field[1].on_gone")
     );
 }
+
+#[test]
+fn on_gone_on_a_multiple_reference_is_refused_never_dropped() {
+    let field = "{ name = \"people\", basic = \"reference\", target = \"Person\", multiple = true, max = 2, on_gone = \"clear\" }";
+    let (fault, _) = common::refused(&with(field));
+    assert_eq!(fault, Fault::MultipleUnsupported);
+}
