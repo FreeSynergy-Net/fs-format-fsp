@@ -263,12 +263,12 @@ impl ComputedWord {
     }
 }
 
-/// What the host does with a reference column when the record it points at is gone: a CLOSED set of words of the host.
+/// What the host shows in a reference column when the record it points at is gone: a CLOSED set of words of the host.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum GoneWord {
-    /// The host empties the column in the same unit when the record it points at goes to the trash or is purged; the owning record stays live.
-    /// The clear is one-way: a restore of the pointed record does not fill the column again, and the unit log names the cleared column.
+    /// A READ rule: the column reads empty while the record it points at is in the trash, purged or not visible to the reader. The stored id stays and
+    /// shows again when the pointed record is restored; nothing is written at trash time. The owning record stays live.
     Clear,
 }
 
