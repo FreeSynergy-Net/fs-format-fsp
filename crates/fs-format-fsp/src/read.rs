@@ -111,6 +111,7 @@ pub(crate) fn module_sheet(mut root: Section) -> Result<ModuleSheet, FspError> {
         policies.extend(rules);
     }
     check_kinds(&kinds)?;
+    check_follows(&kinds)?;
     via::resolve(&mut kinds)?;
     member_check::check(&kinds)?;
     let projections = projections(&mut root, &kinds)?;
@@ -160,6 +161,25 @@ fn check_commands(commands: &[crate::CommandSource]) -> Result<(), FspError> {
         if !seen.insert(command.capability.as_str()) {
             let place = format!("commands[{at}].capability");
             return Err(FspError::new(Fault::CommandTwice, place));
+        }
+    }
+    Ok(())
+}
+
+/// The parent a record follows is a kind of the same sheet: the sweep of the host works on the kinds it registered from this one sheet.
+fn check_follows(kinds: &[KindSource]) -> Result<(), FspError> {
+    for (at, kind) in kinds.iter().enumerate() {
+        let Some(field) = &kind.follows else { continue };
+        let inside = kind
+            .refs
+            .iter()
+            .find(|(name, _)| name == field)
+            .is_some_and(|(_, target)| kinds.iter().any(|k| &k.kind == target));
+        if !inside {
+            return Err(FspError::new(
+                Fault::FollowsTargetOutside,
+                format!("kinds[{at}].field"),
+            ));
         }
     }
     Ok(())

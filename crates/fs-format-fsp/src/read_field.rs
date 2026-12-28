@@ -35,6 +35,7 @@ pub(crate) enum ReadField {
         target: Option<String>,
         computed: Option<ComputedWord>,
         on_gone: Option<GoneWord>,
+        follows: bool,
     },
     /// A `multiple` field: an owned part with one field `value`.
     Part(PartSource),
@@ -151,6 +152,18 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
     } else {
         None
     };
+    let follows = section.flag("follows")?;
+    if follows {
+        if data.field_type != FieldType::Ref {
+            return Err(section.error(Fault::FollowsNotRef, "follows"));
+        }
+        if !data.required {
+            return Err(section.error(Fault::FollowsNotRequired, "follows"));
+        }
+        if !read_only {
+            return Err(section.error(Fault::FollowsNotReadOnly, "follows"));
+        }
+    }
     let multiple = section.flag("multiple")?;
     let max = section.number("max", 1, i64::from(MAX_PART_ROWS))?;
     let read = if multiple {
@@ -185,6 +198,7 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
             target,
             computed,
             on_gone,
+            follows,
         }
     };
     section.finish()?;

@@ -73,6 +73,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         word_written: Vec::new(),
         computed: Vec::new(),
         on_gone: Vec::new(),
+        follows: None,
         one_per_owner: section.flag("one_per_owner")?,
         sees: Sees::Owner,
         sets: sets(&mut section)?,
@@ -91,7 +92,11 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         )?,
         member: None,
     };
-    spread(&mut source, read);
+    let followers = spread(&mut source, read);
+    if followers.len() > 1 {
+        return Err(section.error(Fault::FollowsTwice, "field"));
+    }
+    source.follows = followers.into_iter().next();
     // A kind that extends another takes its title from the parent when it declares none: the host checks the name after it has resolved
     // `extends` (a name that no ancestor supplies is refused there). A kind without `extends` must declare its title itself.
     if source.extends.is_empty() && !source.fields.iter().any(|f| f.name == source.title) {
@@ -122,7 +127,8 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
 }
 
 /// Sorts the fields as read into the lists of the kind: parts, read-only names, reference targets, computed columns and the plain fields.
-fn spread(source: &mut KindSource, read: Vec<ReadField>) {
+fn spread(source: &mut KindSource, read: Vec<ReadField>) -> Vec<String> {
+    let mut followers = Vec::new();
     for item in read {
         match item {
             ReadField::Part(part) => source.parts.push(part),
@@ -132,9 +138,13 @@ fn spread(source: &mut KindSource, read: Vec<ReadField>) {
                 target,
                 computed,
                 on_gone,
+                follows,
             } => {
                 if let Some(word) = computed {
                     source.computed.push((data.name.clone(), word));
+                }
+                if follows {
+                    followers.push(data.name.clone());
                 }
                 if let Some(word) = on_gone {
                     source.on_gone.push((data.name.clone(), word));
@@ -149,6 +159,7 @@ fn spread(source: &mut KindSource, read: Vec<ReadField>) {
             }
         }
     }
+    followers
 }
 
 fn sets(section: &mut Section) -> Result<Vec<WordSet>, FspError> {

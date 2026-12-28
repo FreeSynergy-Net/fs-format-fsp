@@ -204,4 +204,14 @@ faults! {
     OnGoneUnknown => "on-gone-unknown", "on_gone names a word the host does not know";
     /// `on_gone` stands on a field that is not a reference.
     OnGoneNotRef => "on-gone-not-ref", "on_gone is only for a reference field";
+    /// `follows` stands on a field that is not a reference.
+    FollowsNotRef => "follows-not-ref", "follows is only for a reference field";
+    /// `follows` stands on a reference that is not `required`.
+    FollowsNotRequired => "follows-not-required", "follows needs a required reference";
+    /// `follows` stands on a reference that is not `read_only`.
+    FollowsNotReadOnly => "follows-not-read-only", "follows needs a read-only reference";
+    /// `follows` names a parent kind that is not a kind of the same sheet.
+    FollowsTargetOutside => "follows-target-outside", "follows needs a parent kind of the same sheet";
+    /// A kind has two `follows` fields (at most one).
+    FollowsTwice => "follows-twice", "a kind has at most one follows field";
 }
