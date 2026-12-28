@@ -13,8 +13,7 @@ use crate::read::{checked_optional, checked_text};
 use crate::table::Section;
 use crate::{
     ComputedWord, Fault, FieldData, FieldHistory, FieldType, FspError, GoneWord, MAX_PART_ROWS,
-    PartSource,
-    names,
+    PartSource, names,
 };
 
 /// The names the host adds to every table itself.
