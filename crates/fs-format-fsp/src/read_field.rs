@@ -12,7 +12,8 @@ use crate::history;
 use crate::read::{checked_optional, checked_text};
 use crate::table::Section;
 use crate::{
-    Fault, FieldData, FieldHistory, FieldType, FspError, MAX_PART_ROWS, PartSource, names,
+    ComputedWord, Fault, FieldData, FieldHistory, FieldType, FspError, MAX_PART_ROWS, PartSource,
+    names,
 };
 
 /// The names the host adds to every table itself.
@@ -32,6 +33,7 @@ pub(crate) enum ReadField {
         data: FieldData,
         read_only: bool,
         target: Option<String>,
+        computed: Option<ComputedWord>,
     },
     /// A `multiple` field: an owned part with one field `value`.
     Part(PartSource),
@@ -121,13 +123,22 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
         read_only,
         target,
     } = column(&mut section, &RESERVED)?;
+    let computed = if section.has("computed") {
+        let word = section.text("computed")?;
+        Some(
+            ComputedWord::from_word(&word)
+                .ok_or_else(|| section.error(Fault::ComputedUnknown, "computed"))?,
+        )
+    } else {
+        None
+    };
     let multiple = section.flag("multiple")?;
     let max = section.number("max", 1, i64::from(MAX_PART_ROWS))?;
     let read = if multiple {
         if data.history != FieldHistory::default() {
             return Err(section.error(Fault::HistoryOnMultiple, "since"));
         }
-        if data.field_type == FieldType::Ref || data.required || read_only {
+        if data.field_type == FieldType::Ref || data.required || read_only || computed.is_some() {
             return Err(section.error(Fault::MultipleUnsupported, "multiple"));
         }
         let max = max
@@ -153,6 +164,7 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
             data,
             read_only,
             target,
+            computed,
         }
     };
     section.finish()?;

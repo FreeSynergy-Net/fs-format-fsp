@@ -215,6 +215,11 @@ pub struct KindSource {
     /// The read-only columns the module's OWN word may write (`word_written`): a subset of `read_only` and of the part
     /// columns marked `read_only` (a part column is `<part>-*-<column>`). A generic word still refuses them.
     pub word_written: Vec<String>,
+    /// The columns the HOST fills from the stamp of the call (`computed`), each with the word that names its source; every one is also in
+    /// `word_written`. A caller or module that gives such a column is refused by the host.
+    pub computed: Vec<(String, ComputedWord)>,
+    /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
+    pub one_per_owner: bool,
     /// Who sees a record.
     pub sees: Sees,
     /// The generic word sets offered.
@@ -227,4 +232,31 @@ pub struct KindSource {
     pub forms: Vec<String>,
     /// The member attributes, when the kind is stored as members of a container kind.
     pub member: Option<crate::Member>,
+}
+
+/// Where a computed column gets its value: a CLOSED set of words of the host; a new word comes with a host release.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum ComputedWord {
+    /// The actor id of the caller, taken from the stamp of the door.
+    Actor,
+}
+
+impl ComputedWord {
+    /// The word as the sheet writes it.
+    #[must_use]
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Actor => "actor",
+        }
+    }
+
+    /// The word of the sheet, if the host knows it.
+    #[must_use]
+    pub fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "actor" => Some(Self::Actor),
+            _ => None,
+        }
+    }
 }

@@ -194,4 +194,8 @@ faults! {
     DefaultWithoutSince => "default-without-since", "default on a field that joined in version 1";
     /// A history key on a `multiple` field (a part); history is for fields and part columns.
     HistoryOnMultiple => "history-on-multiple", "history key on a multiple field";
+    /// `computed` names a word the host does not fill (the closed set today: `actor`).
+    ComputedUnknown => "computed-unknown", "computed names a word the host does not fill";
+    /// A `computed` column is not listed in `word_written` (a computed value is written by the module's own word only).
+    ComputedNotWordWritten => "computed-not-word-written", "computed column is not word_written";
 }

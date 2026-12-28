@@ -71,6 +71,8 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         refs: Vec::new(),
         read_only: Vec::new(),
         word_written: Vec::new(),
+        computed: Vec::new(),
+        one_per_owner: section.flag("one_per_owner")?,
         sees: Sees::Owner,
         sets: sets(&mut section)?,
         ai_access,
@@ -95,7 +97,11 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
                 data,
                 read_only,
                 target,
+                computed,
             } => {
+                if let Some(word) = computed {
+                    source.computed.push((data.name.clone(), word));
+                }
                 if read_only {
                     source.read_only.push(data.name.clone());
                 }
@@ -121,6 +127,13 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         )?;
     }
     source.word_written = crate::read_written::read(&mut section, &source)?;
+    if source
+        .computed
+        .iter()
+        .any(|(name, _)| !source.word_written.contains(name))
+    {
+        return Err(section.error(Fault::ComputedNotWordWritten, "field"));
+    }
     source.member = read_member::read(&mut section, &source)?;
     source.sees = sees(&mut section, &source)?;
     let policies = policies(&mut section, &key)?;

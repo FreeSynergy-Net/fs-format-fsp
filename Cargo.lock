@@ -24,7 +24,6 @@ dependencies = [
 [[package]]
 name = "fs-core-format"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-format?rev=74103ef53ca4f15b2ce5c81836598cde84639eaa#74103ef53ca4f15b2ce5c81836598cde84639eaa"
 dependencies = [
  "fs-core-value",
 ]
@@ -42,7 +41,6 @@ dependencies = [
 [[package]]
 name = "fs-format-command-line"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-format-command-line?rev=bb4f68af0a7de8f7c1485561868f0d33cd22bc62#bb4f68af0a7de8f7c1485561868f0d33cd22bc62"
 dependencies = [
  "fs-core-command",
  "fs-core-format",
@@ -67,7 +65,6 @@ dependencies = [
 [[package]]
 name = "fs-format-synonyms"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-format-synonyms?rev=18c4ef1d9f38ad4137c69c9537b7f0294a3165f6#18c4ef1d9f38ad4137c69c9537b7f0294a3165f6"
 dependencies = [
  "fs-core-format",
  "fs-core-value",
@@ -77,7 +74,6 @@ dependencies = [
 [[package]]
 name = "fs-format-target"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-format-target?rev=525685df4ca48509a1301a08003c2961ac065fd2#525685df4ca48509a1301a08003c2961ac065fd2"
 dependencies = [
  "fs-core-command",
  "fs-core-format",
@@ -260,3 +256,31 @@ checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 name = "fs-core-time"
 version = "0.4.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=d17fbc62628d60e324f668cc704035f4ab375ca7#d17fbc62628d60e324f668cc704035f4ab375ca7"
+
+[[patch.unused]]
+name = "fs-format-commonmark-links"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-format-finding"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-format-html"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-format-mcp"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-format-reader"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-format-toml"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "fs-object-path"
+version = "0.1.0"

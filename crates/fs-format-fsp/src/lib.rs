@@ -68,7 +68,9 @@ pub use fsp::{Fsp, parse, parse_module, parse_program, parse_program_command};
 pub use header::Role;
 pub use history::{FieldHistory, Finite, Renamed, Scalar};
 pub use host_pattern::HostPattern;
-pub use kind::{AiAccess, FieldData, FieldType, KindSource, PartSource, Sees, WordSet};
+pub use kind::{
+    AiAccess, ComputedWord, FieldData, FieldType, KindSource, PartSource, Sees, WordSet,
+};
 pub use member::{CompareKey, Member};
 pub use model::{
     Access, CommandSource, Help, ModuleSheet, ParamSource, ParamSourceForm, Policy, PolicyRule,
