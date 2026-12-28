@@ -140,7 +140,10 @@ fn the_format_key_is_first_and_exact() {
         fault(&HEAD.replace("fsp/1", "fsw/1")).0,
         Fault::FormatNotFirst
     );
-    assert_eq!(fault(&HEAD.replace("\"fsp/1\"", "1")).0, Fault::TypeWrong);
+    assert_eq!(
+        fault(&HEAD.replace("\"fsp/1\"", "1")).0,
+        Fault::FormatNotFirst
+    );
 }
 
 #[test]
@@ -153,7 +156,7 @@ fn the_role_is_named_and_known() {
 
 #[test]
 fn text_that_is_not_toml_is_refused() {
-    assert_eq!(fault("format = ").0, Fault::FormatNotFirst);
+    assert_eq!(fault("format = ").0, Fault::NotToml);
 }
 
 #[test]

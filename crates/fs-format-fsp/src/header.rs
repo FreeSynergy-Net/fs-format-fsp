@@ -66,7 +66,7 @@ pub(crate) fn open(text: &str, asked: Option<Role>) -> Result<(Role, Section), F
     }
     // The ONE header rule is the reader of our own files: the first key is `format` with the expected value (`fsp/1`).
     let table: Table = fs_format_toml::parse_toml(text, FORMAT_KEY).map_err(|refused| {
-        if refused.reason == fs_format_toml::FIRST_KEY_REASON {
+        if refused.reason == fs_format_toml::FIRST_KEY_REASON && text.parse::<Table>().is_ok() {
             FspError::new(Fault::FormatNotFirst, "format")
         } else {
             FspError::new(Fault::NotToml, "")
