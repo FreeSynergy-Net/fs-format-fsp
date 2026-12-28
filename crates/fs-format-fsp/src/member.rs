@@ -53,7 +53,7 @@ impl CompareKey {
 pub struct Member {
     /// The container kind (`Folder`); may be the kind itself (a tree), or a kind outside the sheet.
     pub of: String,
-    /// The one reference field that holds the parent: a `reference` to `of`, required and read-only.
+    /// The one reference field that holds the parent: a `reference` to `of`, read-only, and required unless the kind is a member of ITSELF (a tree root is a parentless member of its own kind).
     pub parent: String,
     /// The `text` or `name` field, required, that names the member within its parent.
     pub name_role: String,

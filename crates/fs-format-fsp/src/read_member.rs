@@ -111,7 +111,8 @@ fn check_parent(
     if target.is_none_or(|(_, target)| target != of) {
         return Err(section.error(Fault::MemberParentTargetDiffers, "parent"));
     }
-    if !field.required {
+    // A tree root is a parentless member of its own kind: only a kind that is a member of ITSELF may leave the parent optional.
+    if !field.required && of != kind.kind {
         return Err(section.error(Fault::MemberParentNotRequired, "parent"));
     }
     if !kind.read_only.iter().any(|name| name == parent) {
