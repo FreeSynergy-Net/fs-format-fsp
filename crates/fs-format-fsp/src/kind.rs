@@ -218,6 +218,8 @@ pub struct KindSource {
     /// The columns the HOST fills from the stamp of the call (`computed`), each with the word that names its source; every one is also in
     /// `word_written`. A caller or module that gives such a column is refused by the host.
     pub computed: Vec<(String, ComputedWord)>,
+    /// The reference fields (`on_gone`) and what the host does with the column when the record it points at goes to the trash or is purged.
+    pub on_gone: Vec<(String, GoneWord)>,
     /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
     pub one_per_owner: bool,
     /// Who sees a record.
@@ -256,6 +258,33 @@ impl ComputedWord {
     pub fn from_word(word: &str) -> Option<Self> {
         match word {
             "actor" => Some(Self::Actor),
+            _ => None,
+        }
+    }
+}
+
+/// What the host does with a reference column when the record it points at is gone: a CLOSED set of words of the host.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum GoneWord {
+    /// The host empties the column in the same unit; the owning record stays live.
+    Clear,
+}
+
+impl GoneWord {
+    /// The word as the sheet writes it.
+    #[must_use]
+    pub const fn word(self) -> &'static str {
+        match self {
+            Self::Clear => "clear",
+        }
+    }
+
+    /// The word of the sheet, if the host knows it.
+    #[must_use]
+    pub fn from_word(word: &str) -> Option<Self> {
+        match word {
+            "clear" => Some(Self::Clear),
             _ => None,
         }
     }

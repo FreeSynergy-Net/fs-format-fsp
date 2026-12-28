@@ -12,7 +12,8 @@ use crate::history;
 use crate::read::{checked_optional, checked_text};
 use crate::table::Section;
 use crate::{
-    ComputedWord, Fault, FieldData, FieldHistory, FieldType, FspError, MAX_PART_ROWS, PartSource,
+    ComputedWord, Fault, FieldData, FieldHistory, FieldType, FspError, GoneWord, MAX_PART_ROWS,
+    PartSource,
     names,
 };
 
@@ -34,6 +35,7 @@ pub(crate) enum ReadField {
         read_only: bool,
         target: Option<String>,
         computed: Option<ComputedWord>,
+        on_gone: Option<GoneWord>,
     },
     /// A `multiple` field: an owned part with one field `value`.
     Part(PartSource),
@@ -138,6 +140,18 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
     if computed.is_some() && !matches!(data.field_type, FieldType::Text | FieldType::Name) {
         return Err(section.error(Fault::ComputedTypeWrong, "computed"));
     }
+    let on_gone = if section.has("on_gone") {
+        if data.field_type != FieldType::Ref {
+            return Err(section.error(Fault::OnGoneNotRef, "on_gone"));
+        }
+        let word = section.text("on_gone")?;
+        Some(
+            GoneWord::from_word(&word)
+                .ok_or_else(|| section.error(Fault::OnGoneUnknown, "on_gone"))?,
+        )
+    } else {
+        None
+    };
     let multiple = section.flag("multiple")?;
     let max = section.number("max", 1, i64::from(MAX_PART_ROWS))?;
     let read = if multiple {
@@ -171,6 +185,7 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
             read_only,
             target,
             computed,
+            on_gone,
         }
     };
     section.finish()?;

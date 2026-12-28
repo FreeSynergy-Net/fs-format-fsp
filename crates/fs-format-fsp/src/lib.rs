@@ -69,7 +69,7 @@ pub use header::Role;
 pub use history::{FieldHistory, Finite, Renamed, Scalar};
 pub use host_pattern::HostPattern;
 pub use kind::{
-    AiAccess, ComputedWord, FieldData, FieldType, KindSource, PartSource, Sees, WordSet,
+    AiAccess, ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, Sees, WordSet,
 };
 pub use member::{CompareKey, Member};
 pub use model::{

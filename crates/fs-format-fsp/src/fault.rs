@@ -200,4 +200,8 @@ faults! {
     ComputedNotReadOnly => "computed-not-read-only", "computed column is not read-only";
     /// A `computed = "actor"` column has a type that cannot hold an actor id (a text or name field does).
     ComputedTypeWrong => "computed-type-wrong", "computed column cannot hold the value";
+    /// `on_gone` names a word the host does not know (the closed set today: `clear`).
+    OnGoneUnknown => "on-gone-unknown", "on_gone names a word the host does not know";
+    /// `on_gone` stands on a field that is not a reference.
+    OnGoneNotRef => "on-gone-not-ref", "on_gone is only for a reference field";
 }
