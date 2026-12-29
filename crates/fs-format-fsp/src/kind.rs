@@ -224,6 +224,9 @@ pub struct KindSource {
     /// parent is in the trash, purged or not visible, the host READS the record as absent (no write); it shows again on a restore. After a PURGE the host's own
     /// sweep removes the followers: that is an act of the host, not part of the unit of a word, and it is the host's rule, not this reader's.
     pub follows: Option<String>,
+    /// The fields with `unique = true`: the host keeps at most one live record of this kind per value of each of them (a trashed record keeps its
+    /// value taken until purge; that is the host's rule, not this reader's). Scalar fields only (see `field-unique-not-scalar`).
+    pub unique: Vec<String>,
     /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
     pub one_per_owner: bool,
     /// Who sees a record.

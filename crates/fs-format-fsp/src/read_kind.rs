@@ -74,6 +74,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         computed: Vec::new(),
         on_gone: Vec::new(),
         follows: None,
+        unique: Vec::new(),
         one_per_owner: section.flag("one_per_owner")?,
         sees: Sees::Owner,
         sets: sets(&mut section)?,
@@ -139,12 +140,16 @@ fn spread(source: &mut KindSource, read: Vec<ReadField>) -> Vec<String> {
                 computed,
                 on_gone,
                 follows,
+                unique,
             } => {
                 if let Some(word) = computed {
                     source.computed.push((data.name.clone(), word));
                 }
                 if follows {
                     followers.push(data.name.clone());
+                }
+                if unique {
+                    source.unique.push(data.name.clone());
                 }
                 if let Some(word) = on_gone {
                     source.on_gone.push((data.name.clone(), word));

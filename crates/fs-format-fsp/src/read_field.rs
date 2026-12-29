@@ -4,6 +4,8 @@
 //!
 //! `basic` maps: `integer` to `Int`, `name` to `Name` (a kebab name), `text` to `Text`, `multilineText` to `FreeText`, `dateTime` to `Utc`, `date` to `Date`, `localDateTime` to `Local`, `flag` to `Bool`, `choice` to an enum of
 //! its `choices`, `reference` to `Ref` (with its `target`). Every other word, `mediaType` among them, is `basic-unknown`.
+//! `unique = true` (a plain field of a kind only) is the key by which the host keeps one live record per value: text, name, choice, integer and
+//! reference accept it; a `multiple` field or any other type is refused with `field-unique-not-scalar`.
 //! The field's `label` is checked as a text key and not carried: the forms show it, the host builds no label.
 
 use std::collections::HashSet;
@@ -36,6 +38,7 @@ pub(crate) enum ReadField {
         computed: Option<ComputedWord>,
         on_gone: Option<GoneWord>,
         follows: bool,
+        unique: bool,
     },
     /// A `multiple` field: an owned part with one field `value`.
     Part(PartSource),
@@ -165,6 +168,20 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
         }
     }
     let multiple = section.flag("multiple")?;
+    let unique = section.flag("unique")?;
+    if unique
+        && (multiple
+            || !matches!(
+                data.field_type,
+                FieldType::Text
+                    | FieldType::Name
+                    | FieldType::Enum(_)
+                    | FieldType::Int
+                    | FieldType::Ref
+            ))
+    {
+        return Err(section.error(Fault::FieldUniqueNotScalar, "unique"));
+    }
     let max = section.number("max", 1, i64::from(MAX_PART_ROWS))?;
     let read = if multiple {
         if data.history != FieldHistory::default() {
@@ -199,6 +216,7 @@ pub(crate) fn field(mut section: Section) -> Result<ReadField, FspError> {
             computed,
             on_gone,
             follows,
+            unique,
         }
     };
     section.finish()?;
