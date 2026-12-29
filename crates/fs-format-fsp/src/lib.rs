@@ -56,6 +56,7 @@ mod read_field;
 mod read_kind;
 mod read_member;
 mod read_part;
+mod read_sets;
 mod read_written;
 mod service;
 mod shadow;
