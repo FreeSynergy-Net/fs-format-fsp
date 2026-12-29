@@ -222,4 +222,6 @@ faults! {
     FollowsTwice => "follows-twice", "a kind has at most one follows field";
     /// The `follows` of the kinds of a sheet make a circle (a kind follows itself, or A follows B and B follows A).
     FollowsCycle => "follows-cycle", "the follows of the kinds make a circle";
+    /// `store = "none"` and `served_by` do not come together (one of the two keys alone).
+    StorePairBroken => "store-pair-broken", "store none and served_by come together";
 }

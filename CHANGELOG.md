@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- (AI help, Claude Sonnet 5.5) Three kind keys: `store = "none"` (default `"host"`) with `served_by = "<host read word>"` from a closed list (`person_feed` first): the kind has no table and no generic records words, and the named host word serves it; the two keys come together or the fault `store-pair-broken` is named; an unknown word is `word-unknown`. `in_timeline = false` (default true): the owning module says the kind never shows in a person's timeline. New: `KindSource::store` (`Store::Host` or `Store::ServedBy(ServedBy)`), `KindSource::in_timeline`, `ServedBy`. Breaking for a struct literal of `KindSource`. The reading of `sets` moved to its own file.
 - A command param may carry fixed `choices` (`choices = [{ label = "<text key>", value = "<kebab>" }]`, at most 64, in the order written): `ParamSource::choices`, `ParamChoice`, `MAX_CHOICES`. A new field of `ParamSource`, so a struct literal of it breaks.
 
 ## 0.1.0
