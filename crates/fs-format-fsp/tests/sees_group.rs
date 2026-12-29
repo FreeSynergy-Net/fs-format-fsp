@@ -112,13 +112,13 @@ fn the_group_reference_must_exist_in_the_container() {
 }
 
 #[test]
-fn the_group_target_is_found_by_kind_or_by_key() {
-    // the reference names the target by the sheet key `participants` (no group there): refused like the object name
+fn a_reference_target_spelled_by_the_sheet_key_is_refused_before_the_group_check() {
+    // a reference names its target by the OBJECT name; the sheet key spelling `participants` never reaches the group lookup
     let by_key = "{ name = \"group\", basic = \"reference\", target = \"participants\", required = true, read_only = true }";
     let text = message(SEES, &[CONTEXT, SENT], &tail(by_key, ""));
     assert_eq!(
         refused(&text),
-        at(Fault::SeesGroupTargetNotGroup, "kinds[0].sees[0].group")
+        at(Fault::NameInvalid, "kinds[1].field[1].target")
     );
 }
 
