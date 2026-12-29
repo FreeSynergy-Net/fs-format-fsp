@@ -1,5 +1,5 @@
 //! The kind key `group`: a kind owns a group kind as data. `origin` and `external` name existing fields (a choice of `own` and `mirrored`, a text),
-//! `max_depth` is 1 to 64 (never clamped), and a group kind is no member kind, has no `follows` and extends nothing.
+//! `max_depth` is 1 to 64 (never clamped), and a group kind is no member kind and has no `follows` (it may extend other kinds).
 
 mod common;
 
@@ -105,15 +105,14 @@ fn a_group_kind_cannot_follow_a_parent() {
 }
 
 #[test]
-fn a_group_kind_cannot_extend_another_kind() {
+fn a_group_kind_may_extend_other_kinds() {
     let text = with(
-        "extends = [\"Profile\"]\ngroup = { origin = \"origin\", max_depth = 4 }",
+        "extends = [\"Object\", \"Standard\", \"HumanOnly\"]\ngroup = { origin = \"origin\", max_depth = 4 }",
         &[ORIGIN],
     );
-    assert_eq!(
-        refused(&text),
-        at(Fault::GroupWithExtends, "kinds[0].group")
-    );
+    let parsed = parse_module(&text).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(parsed.kinds[0].extends.len(), 3);
+    assert_eq!(parsed.kinds[0].group.as_ref().map(|g| g.max_depth), Some(4));
 }
 
 #[test]
@@ -125,12 +124,11 @@ fn the_refusals_have_their_own_code_words() {
         Fault::GroupExternalNotText,
         Fault::GroupWithMember,
         Fault::GroupWithFollows,
-        Fault::GroupWithExtends,
     ]
     .iter()
     .map(|f| f.code())
     .collect();
-    assert_eq!(words.len(), 7);
+    assert_eq!(words.len(), 6);
     assert!(words.iter().all(|w| w.starts_with("group-")), "{words:?}");
 }
 

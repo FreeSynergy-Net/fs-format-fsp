@@ -226,8 +226,6 @@ faults! {
     GroupWithMember => "group-with-member", "group on a member kind";
     /// A group kind that has a `follows` field.
     GroupWithFollows => "group-with-follows", "group on a kind that follows a parent";
-    /// A group kind that extends another kind (layered).
-    GroupWithExtends => "group-with-extends", "group on a kind that extends another";
     /// `follows` stands on a reference that is not `required`.
     FollowsNotRequired => "follows-not-required", "follows needs a required reference";
     /// `follows` stands on a reference that is not `read_only`.

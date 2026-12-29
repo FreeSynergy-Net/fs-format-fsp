@@ -3,7 +3,8 @@
 //! Pattern: Value Object + Interpreter - `group = { origin = "<field>", external = "<field>", max_depth = <1..64> }`. `origin` and `external`
 //! NAME EXISTING fields of the kind (the host writes them, the reader only checks the names and the types): `origin` is a choice with exactly the
 //! values `own` and `mirrored`, `external` an optional text. `max_depth` is 1 to 64; a value outside is refused, never clamped. A group kind is no
-//! member kind, has no `follows` and does not extend another kind (layered).
+//! member kind and has no `follows`; it may extend other kinds (the groups are actors: `Object`, `Standard`, `HumanOnly`). The group space of the host
+//! is the kind's own name until a sheet needs another one.
 
 use crate::table::Section;
 use crate::{Fault, FieldType, FspError, KindSource};
@@ -29,7 +30,7 @@ fn field<'a>(kind: &'a KindSource, name: &str) -> Option<&'a FieldType> {
         .map(|f| &f.field_type)
 }
 
-/// Reads the key `group` of a kind section (after the fields, `member`, `follows` and `extends` are known); `None` when the key is absent.
+/// Reads the key `group` of a kind section (after the fields, `member` and `follows` are known); `None` when the key is absent.
 pub(crate) fn read(
     section: &mut Section,
     kind: &KindSource,
@@ -66,9 +67,6 @@ pub(crate) fn read(
     }
     if kind.follows.is_some() {
         return Err(section.error(Fault::GroupWithFollows, "group"));
-    }
-    if !kind.extends.is_empty() {
-        return Err(section.error(Fault::GroupWithExtends, "group"));
     }
     Ok(Some(GroupSpec {
         origin,
