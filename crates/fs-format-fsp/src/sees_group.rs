@@ -77,7 +77,7 @@ pub(crate) fn resolve(kinds: &[KindSource]) -> Result<(), FspError> {
         };
         locked_reference(container, group, &format!("{place}.group"))?;
         if let Some(wanted) = target(container, group)
-            && let Some(owner) = kinds.iter().find(|k| k.kind == wanted)
+            && let Some(owner) = kinds.iter().find(|k| k.kind == wanted || k.key == wanted)
             && owner.group.is_none()
         {
             return Err(FspError::new(
