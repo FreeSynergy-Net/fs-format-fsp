@@ -212,6 +212,8 @@ faults! {
     OnGoneNotRef => "on-gone-not-ref", "on_gone is only for a reference field";
     /// `follows` stands on a field that is not a reference.
     FollowsNotRef => "follows-not-ref", "follows is only for a reference field";
+    /// `unique` on a field that is `multiple` or whose type is no scalar key (text, name, choice, integer, reference).
+    FieldUniqueNotScalar => "field-unique-not-scalar", "unique needs a single text, name, choice, integer or reference field";
     /// `follows` stands on a reference that is not `required`.
     FollowsNotRequired => "follows-not-required", "follows needs a required reference";
     /// `follows` stands on a reference that is not `read_only`.

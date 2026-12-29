@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `unique = true` on a field of a plain kind (AI-assisted by Claude Sonnet 5.5; Added, no breaking change for sheets): the reader accepts it on a single text, name, choice, integer or reference field and carries the field names in the new `KindSource::unique` (the host enforces one live record per value; that is the host's side); a `multiple` field or any other type is refused at load with the new fault `field-unique-not-scalar` (`kinds[n].field[m].unique`). `KindSource` gains the public field `unique`.
+
 ## 0.1.0
 
 - First version under this name: `fs-format-fsp`, moved unchanged from the `fs-core-format` workspace (package, library names and texts renamed; behaviour and rows unchanged). The detailed history is in that repo.
