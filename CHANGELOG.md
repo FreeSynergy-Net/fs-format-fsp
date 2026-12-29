@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `unique = true` on a field of a plain kind (AI-assisted by Claude Sonnet 5.5; Added, no breaking change for sheets): the reader accepts it on a single text, name, choice, integer or reference field and carries the field names in the new `KindSource::unique` (the host enforces one live record per value; that is the host's side); a `multiple` field or any other type is refused at load with the new fault `field-unique-not-scalar` (`kinds[n].field[m].unique`). `KindSource` gains the public field `unique`.
+- `unique = true` on a field of a plain kind (AI-assisted by Claude Sonnet 5.5; Added; BREAKING for code that builds `KindSource` by struct literal: the new public field must be given, `unique: Vec::new()`, in the same wave in every consumer; no change for sheets): the reader accepts it on a single text, name, choice, integer or reference field and carries the field names in the new `KindSource::unique` (the host enforces one live record per value; that is the host's side); a `multiple` field or any other type is refused at load with the new fault `field-unique-not-scalar` (`kinds[n].field[m].unique`). `KindSource` gains the public field `unique` (a struct literal of a consumer, such as the object host's tests, takes `unique: Vec::new()`).
 
 ## 0.1.0
 
