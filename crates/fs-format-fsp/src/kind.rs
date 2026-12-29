@@ -227,6 +227,8 @@ pub struct KindSource {
     /// The fields with `unique = true`: the host keeps at most one live record of this kind per value of each of them (a trashed record keeps its
     /// value taken until purge; that is the host's rule, not this reader's). Scalar fields only (see `field-unique-not-scalar`).
     pub unique: Vec<String>,
+    /// The group this kind owns (`group`), or none; the host maps it 1:1 to its group spec.
+    pub group: Option<crate::GroupSpec>,
     /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
     pub one_per_owner: bool,
     /// Who sees a record.

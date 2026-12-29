@@ -214,6 +214,20 @@ faults! {
     FollowsNotRef => "follows-not-ref", "follows is only for a reference field";
     /// `unique` on a field that is `multiple` or whose type is no scalar key (text, name, choice, integer, reference).
     FieldUniqueNotScalar => "field-unique-not-scalar", "unique needs a single text, name, choice, integer or reference field";
+    /// `max_depth` of a `group` is below 1 or above 64 (never clamped), or is no integer.
+    GroupDepthOutOfRange => "group-depth-out-of-range", "group max_depth is not 1 to 64";
+    /// `origin` or `external` of a `group` names no field of the kind.
+    GroupFieldUnknown => "group-field-unknown", "group names a field the kind does not have";
+    /// `origin` of a `group` is no choice with exactly the values `own` and `mirrored`.
+    GroupOriginWrong => "group-origin-wrong", "group origin is no choice of own and mirrored";
+    /// `external` of a `group` is no text field.
+    GroupExternalNotText => "group-external-not-text", "group external is no text field";
+    /// A group kind that is also a member kind.
+    GroupWithMember => "group-with-member", "group on a member kind";
+    /// A group kind that has a `follows` field.
+    GroupWithFollows => "group-with-follows", "group on a kind that follows a parent";
+    /// A group kind that extends another kind (layered).
+    GroupWithExtends => "group-with-extends", "group on a kind that extends another";
     /// `follows` stands on a reference that is not `required`.
     FollowsNotRequired => "follows-not-required", "follows needs a required reference";
     /// `follows` stands on a reference that is not `read_only`.

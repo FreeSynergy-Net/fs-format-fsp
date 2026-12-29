@@ -75,6 +75,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         on_gone: Vec::new(),
         follows: None,
         unique: Vec::new(),
+        group: None,
         one_per_owner: section.flag("one_per_owner")?,
         sees: Sees::Owner,
         sets: sets(&mut section)?,
@@ -121,6 +122,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         return Err(section.error(Fault::ComputedNotWordWritten, "field"));
     }
     source.member = read_member::read(&mut section, &source)?;
+    source.group = crate::group::read(&mut section, &source)?;
     source.sees = sees(&mut section, &source)?;
     let policies = policies(&mut section, &key)?;
     section.finish()?;
