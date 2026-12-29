@@ -62,6 +62,15 @@ pub struct ParamSourceForm {
     pub scope: String,
 }
 
+/// One fixed choice of a param: the text key of its label and the value it stands for.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParamChoice {
+    /// The text key of the label shown.
+    pub label: String,
+    /// The value sent (a kebab word).
+    pub value: String,
+}
+
 /// One param of a command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParamSource {
@@ -85,6 +94,8 @@ pub struct ParamSource {
     pub min: Option<i64>,
     /// The form it takes its choices from.
     pub source: Option<ParamSourceForm>,
+    /// The fixed choices of the param (a select), in the order written; empty when it has none.
+    pub choices: Vec<ParamChoice>,
 }
 
 /// One command of the module, for the module host.

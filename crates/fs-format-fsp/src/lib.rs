@@ -73,8 +73,8 @@ pub use kind::{
 };
 pub use member::{CompareKey, Member};
 pub use model::{
-    Access, CommandSource, Help, ModuleSheet, ParamSource, ParamSourceForm, Policy, PolicyRule,
-    Projection, ProjectionKind, Requirement, Rights, Scope,
+    Access, CommandSource, Help, ModuleSheet, ParamChoice, ParamSource, ParamSourceForm, Policy,
+    PolicyRule, Projection, ProjectionKind, Requirement, Rights, Scope,
 };
 pub use name_value::is_name_value;
 pub use names::to_kebab;
@@ -113,6 +113,8 @@ pub const MAX_COMMANDS: usize = 128;
 
 /// The most params of one command.
 pub const MAX_PARAMS: usize = 32;
+/// The most fixed choices one param may have.
+pub const MAX_CHOICES: usize = 64;
 
 /// The most entries of every other list (requirements, choices, sets, words, forms, projections).
 pub const MAX_ENTRIES: usize = 64;

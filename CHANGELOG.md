@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A command param may carry fixed `choices` (`choices = [{ label = "<text key>", value = "<kebab>" }]`, at most 64, in the order written): `ParamSource::choices`, `ParamChoice`, `MAX_CHOICES`. A new field of `ParamSource`, so a struct literal of it breaks.
+
 ## 0.1.0
 
 - First version under this name: `fs-format-fsp`, moved unchanged from the `fs-core-format` workspace (package, library names and texts renamed; behaviour and rows unchanged). The detailed history is in that repo.

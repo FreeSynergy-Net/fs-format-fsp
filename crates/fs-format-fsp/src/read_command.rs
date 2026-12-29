@@ -7,7 +7,8 @@ use toml::Value;
 use crate::read::{at, checked_optional, checked_text};
 use crate::table::Section;
 use crate::{
-    Access, CommandSource, Fault, FspError, Help, MAX_PARAMS, ParamSource, ParamSourceForm, names,
+    Access, CommandSource, Fault, FspError, Help, MAX_CHOICES, MAX_PARAMS, ParamChoice,
+    ParamSource, ParamSourceForm, names,
 };
 
 /// `expect = "required"` is the one word of `expect`; missing is `false`.
@@ -104,6 +105,16 @@ fn param(mut section: Section) -> Result<ParamSource, FspError> {
         }
         Some(_) => return Err(section.error(Fault::TypeWrong, "source")),
     };
+    let choices = section
+        .sections("choices", MAX_CHOICES)?
+        .into_iter()
+        .map(|mut choice| {
+            let label = checked_text(&mut choice, "label", names::text_key)?;
+            let value = checked_text(&mut choice, "value", names::kebab)?;
+            choice.finish()?;
+            Ok(ParamChoice { label, value })
+        })
+        .collect::<Result<Vec<_>, FspError>>()?;
     section.finish()?;
     Ok(ParamSource {
         path,
@@ -116,5 +127,6 @@ fn param(mut section: Section) -> Result<ParamSource, FspError> {
         group,
         min,
         source,
+        choices,
     })
 }
