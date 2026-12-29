@@ -37,7 +37,7 @@ fn the_choices_of_a_param_are_read_in_the_order_written() {
 #[test]
 fn a_param_without_choices_has_none() {
     let module = parse_module(&with_choices("")).expect("reads");
-    assert!(module.commands[0].params[0].choices.is_empty());
+    assert_eq!(module.commands[0].params[0].choices, []);
 }
 
 #[test]
