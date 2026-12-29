@@ -83,3 +83,23 @@ fn the_refusal_has_its_own_word() {
         "field-unique-not-scalar"
     );
 }
+
+#[test]
+fn a_kind_sheet_with_the_key_is_read_whole() {
+    let text = sheet(
+        "",
+        "",
+        &[
+            "{ name = \"feature\", basic = \"text\", required = true, unique = true }",
+            "{ name = \"state\", basic = \"choice\", choices = [\"open\", \"done\"] }",
+        ],
+        FOLDER_KIND,
+    );
+    let parsed = parse_module(&text).unwrap_or_else(|e| panic!("{e}"));
+    let kind = &parsed.kinds[0];
+    let names: Vec<&str> = kind.fields.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["title", "feature", "state"]);
+    assert!(kind.fields[1].required);
+    assert_eq!(kind.unique, ["feature"]);
+    assert!(kind.read_only.is_empty());
+}
