@@ -229,6 +229,10 @@ pub struct KindSource {
     pub unique: Vec<String>,
     /// The host keeps at most one live record of this kind per owner (`one_per_owner`).
     pub one_per_owner: bool,
+    /// Where the records live (`store`, `served_by`): the host's table, or none and a host read word.
+    pub store: crate::Store,
+    /// Whether a record of this kind may show in a person's timeline (`in_timeline`, default true; a kind that never does says `false`).
+    pub in_timeline: bool,
     /// Who sees a record.
     pub sees: Sees,
     /// The generic word sets offered.

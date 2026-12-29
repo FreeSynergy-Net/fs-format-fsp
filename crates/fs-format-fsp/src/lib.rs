@@ -55,9 +55,11 @@ mod read_field;
 mod read_kind;
 mod read_member;
 mod read_part;
+mod read_sets;
 mod read_written;
 mod service;
 mod shadow;
+mod store;
 mod table;
 mod via;
 
@@ -86,6 +88,7 @@ pub use part::{ColumnNames, OneOf};
 pub use program_model::{Component, Frontend, ModuleNeed, ProgramFile};
 pub use program_names::{ComponentId, DescriptionPath, IconName, TextKey};
 pub use service::ServiceSpec;
+pub use store::{ServedBy, Store};
 
 /// The registered format and its major, the first key of every fsp file.
 pub const FORMAT_KEY: &str = "fsp/1";
