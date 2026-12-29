@@ -115,6 +115,15 @@ fn param(mut section: Section) -> Result<ParamSource, FspError> {
             Ok(ParamChoice { label, value })
         })
         .collect::<Result<Vec<_>, FspError>>()?;
+    // A select whose values or labels repeat would send an answer the person did not pick.
+    for (at, choice) in choices.iter().enumerate() {
+        if choices[..at]
+            .iter()
+            .any(|seen| seen.value == choice.value || seen.label == choice.label)
+        {
+            return Err(section.error(Fault::ChoiceTwice, &format!("choices[{at}]")));
+        }
+    }
     section.finish()?;
     Ok(ParamSource {
         path,

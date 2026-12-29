@@ -67,3 +67,17 @@ fn too_many_choices_are_refused() {
         at(Fault::TooMany, "commands[0].params[0].choices")
     );
 }
+
+#[test]
+fn a_repeated_value_or_label_is_refused() {
+    for bad in [
+        "choices = [{ label = \"note.sort.a\", value = \"name\" }, { label = \"note.sort.b\", value = \"name\" }]",
+        "choices = [{ label = \"note.sort.a\", value = \"name\" }, { label = \"note.sort.a\", value = \"newest\" }]",
+    ] {
+        assert_eq!(
+            refused(&with_choices(bad)),
+            at(Fault::ChoiceTwice, "commands[0].params[0].choices[1]"),
+            "{bad}"
+        );
+    }
+}
