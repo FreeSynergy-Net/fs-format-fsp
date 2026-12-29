@@ -113,6 +113,7 @@ pub(crate) fn module_sheet(mut root: Section) -> Result<ModuleSheet, FspError> {
     check_kinds(&kinds)?;
     check_follows(&kinds)?;
     via::resolve(&mut kinds)?;
+    crate::sees_group::resolve(&kinds)?;
     member_check::check(&kinds)?;
     let projections = projections(&mut root, &kinds)?;
     root.finish()?;

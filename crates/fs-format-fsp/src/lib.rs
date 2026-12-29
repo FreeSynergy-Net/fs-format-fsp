@@ -58,6 +58,8 @@ mod read_member;
 mod read_part;
 mod read_sets;
 mod read_written;
+mod sees;
+mod sees_group;
 mod service;
 mod shadow;
 mod table;
@@ -72,7 +74,7 @@ pub use header::Role;
 pub use history::{FieldHistory, Finite, Renamed, Scalar};
 pub use host_pattern::HostPattern;
 pub use kind::{
-    AiAccess, ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, Sees, WordSet,
+    AiAccess, ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, WordSet,
 };
 pub use member::{CompareKey, Member};
 pub use model::{
@@ -88,6 +90,7 @@ pub use offers::{
 pub use part::{ColumnNames, OneOf};
 pub use program_model::{Component, Frontend, ModuleNeed, ProgramFile};
 pub use program_names::{ComponentId, DescriptionPath, IconName, TextKey};
+pub use sees::Sees;
 pub use service::ServiceSpec;
 
 /// The registered format and its major, the first key of every fsp file.

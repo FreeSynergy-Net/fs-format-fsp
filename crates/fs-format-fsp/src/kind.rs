@@ -4,6 +4,7 @@
 //! Pattern: Value Object - plain checked data; the object host builds its tables from these values and reads no sheet.
 
 use crate::FieldHistory;
+use crate::Sees;
 use crate::part::{ColumnNames, OneOf};
 
 /// The closed set of field types a sheet may name.
@@ -97,43 +98,6 @@ pub struct PartSource {
     /// Only the module's own words write this part (`native_only = true`); the host refuses every generic word that writes it.
     /// The format reads the flag and has no other rule for it.
     pub native_only: bool,
-}
-
-/// Who sees a record of a kind beyond its owner: the closed shapes the host evaluates.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Sees {
-    /// The owner only (no `sees` key, or an empty list).
-    Owner,
-    /// Every person may refer to and read the records (no sheet key gives it today; a host may build it in code).
-    Shared,
-    /// Every person sees a record whose flag field (kebab name, a `flag` field of the kind) is set.
-    Flag(String),
-    /// A person sees a record through ONE membership record (one hop, the membership kind is a kind of the same sheet):
-    /// a membership whose `link` points at the record's container and whose `who` is the person. With a time window
-    /// (`at`, `from`, `until`, all three or none) the person sees only records whose `at` lies in the stay, unless the
-    /// stay's `unless` flag is set. Every field name is kebab and checked by the format (existence, type, `unless`
-    /// read-only); the host evaluates it at read time against its clock.
-    Via {
-        /// The membership kind (its kind name, `Membership`).
-        membership: String,
-        /// The membership's reference to the container (`conversation`, sheet key `of`).
-        link: String,
-        /// The membership's reference to the person (`person`, sheet key `who`).
-        who: String,
-        /// The record's reference to the container (`context`); `None` when the record is the container itself.
-        on: Option<String>,
-        /// The record's time field (`sent`), compared with the stay.
-        at: Option<String>,
-        /// The membership's start time field (`joined-at`).
-        from: Option<String>,
-        /// The membership's end time field (`left-at`); an empty end is an open stay.
-        until: Option<String>,
-        /// The membership's flag that lifts the window (`shared-history`); always in the membership's `read_only`.
-        unless: Option<String>,
-    },
-    /// A rule no closed shape covers (`by = "self"`, `via = <field>`, more than one entry): the generic words serve the
-    /// owner only, never wider; the module's own words serve the rest.
-    Native,
 }
 
 /// The closed set of generic word sets a kind may offer.

@@ -184,6 +184,9 @@ fn sees(section: &mut Section, kind: &KindSource) -> Result<Sees, FspError> {
 }
 
 fn sees_entry(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
+    if entry.has("group") {
+        return crate::sees_group::entry(entry, kind);
+    }
     if entry.has("by") {
         return membership_rule(entry, kind);
     }

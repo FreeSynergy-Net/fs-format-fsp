@@ -178,6 +178,10 @@ faults! {
     MemberOfCycle => "member-of-cycle", "member-of between different kinds closes a cycle";
     /// A module's own command word is a catalog synonym of another word, which would shadow it.
     SheetWordIsSynonym => "sheet-word-is-synonym", "command word is a catalog synonym of another word";
+    /// A reference field a group form of `sees` names is not required and read-only.
+    SeesGroupNotLocked => "sees-group-not-locked", "sees group or context reference is not required and read-only";
+    /// The `group` reference of a group form of `sees` points at a kind of the sheet that owns no group.
+    SeesGroupTargetNotGroup => "sees-group-target-not-a-group", "sees group reference points at a kind that owns no group";
     /// A `sees` entry of no known shape.
     SeesUnknown => "sees-unknown", "sees rule of no known shape";
     /// A set the host does not offer.
