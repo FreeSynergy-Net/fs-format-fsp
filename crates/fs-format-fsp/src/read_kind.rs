@@ -123,9 +123,18 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
     {
         return Err(section.error(Fault::ComputedNotWordWritten, "field"));
     }
+    close(source, section, &key)
+}
+
+/// The last keys of a kind: who sees it, its membership and its word policies; then nothing may be left in the table.
+fn close(
+    mut source: KindSource,
+    mut section: Section,
+    key: &str,
+) -> Result<(KindSource, Vec<Policy>), FspError> {
     source.member = read_member::read(&mut section, &source)?;
     source.sees = sees(&mut section, &source)?;
-    let policies = policies(&mut section, &key)?;
+    let policies = policies(&mut section, key)?;
     crate::store::check_words(&source, &policies, &section)?;
     section.finish()?;
     Ok((source, policies))
