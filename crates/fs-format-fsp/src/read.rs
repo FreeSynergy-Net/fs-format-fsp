@@ -115,6 +115,7 @@ pub(crate) fn module_sheet(mut root: Section) -> Result<ModuleSheet, FspError> {
     via::resolve(&mut kinds)?;
     member_check::check(&kinds)?;
     let projections = projections(&mut root, &kinds)?;
+    crate::through_check::check(&kinds, &projections)?;
     root.finish()?;
     Ok(ModuleSheet {
         module,

@@ -9,8 +9,6 @@
 
 use std::collections::HashSet;
 
-use toml::Value;
-
 use crate::history;
 use crate::part_check;
 use crate::read::{checked_optional, checked_text, checked_texts};
@@ -20,8 +18,8 @@ use crate::read_member;
 use crate::read_part::part;
 use crate::table::Section;
 use crate::{
-    AiAccess, Fault, FieldType, FspError, KIND_VERSION, KindSource, MAX_ENTRIES, MAX_FIELDS,
-    Policy, PolicyRule, Sees, names,
+    AiAccess, Fault, FspError, KIND_VERSION, KindSource, MAX_ENTRIES, MAX_FIELDS, Policy,
+    PolicyRule, Sees, names,
 };
 
 pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), FspError> {
@@ -132,7 +130,7 @@ fn close(
     key: &str,
 ) -> Result<(KindSource, Vec<Policy>), FspError> {
     source.member = read_member::read(&mut section, &source)?;
-    source.sees = sees(&mut section, &source)?;
+    source.sees = crate::read_sees::sees(&mut section, &source)?;
     let policies = policies(&mut section, key)?;
     crate::store::check_words(&source, &policies, &section)?;
     section.finish()?;
@@ -177,87 +175,6 @@ fn spread(source: &mut KindSource, read: Vec<ReadField>) -> Vec<String> {
         }
     }
     followers
-}
-
-/// Two or more `sees` entries collapse to `Native`, whatever their shapes: the generic words then serve the OWNER only,
-/// never wider, and the module's own words serve everyone else. No entry of the list widens a generic word.
-fn sees(section: &mut Section, kind: &KindSource) -> Result<Sees, FspError> {
-    // A table form (`sees = { via = "author" }`) is `type-wrong` here: the grammar has the array only.
-    let entries = section.sections("sees", MAX_ENTRIES)?;
-    let count = entries.len();
-    let mut shape = Sees::Owner;
-    for entry in entries {
-        shape = sees_entry(entry, kind)?;
-    }
-    Ok(if count > 1 { Sees::Native } else { shape })
-}
-
-fn sees_entry(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
-    if entry.has("by") {
-        return membership_rule(entry, kind);
-    }
-    if entry.has("via") {
-        let via = checked_text(&mut entry, "via", names::field_name)?;
-        if !kind.refs.iter().any(|(name, _)| *name == via) {
-            return Err(entry.error(Fault::SheetEntryUnknown, "via"));
-        }
-        entry.finish()?;
-        return Ok(Sees::Native);
-    }
-    let (pairs, place) = entry.into_entries();
-    let [(key, Value::Boolean(true))] = pairs.as_slice() else {
-        return Err(FspError::new(Fault::SeesUnknown, place));
-    };
-    let place = format!("{place}.{key}");
-    let name = names::field_name(key).map_err(|fault| FspError::new(fault, place.clone()))?;
-    match kind.fields.iter().find(|f| f.name == name) {
-        None => Err(FspError::new(Fault::SheetEntryUnknown, place)),
-        Some(f) if f.field_type != FieldType::Bool => {
-            Err(FspError::new(Fault::SeesFlagNotFlag, place))
-        }
-        Some(_) => Ok(Sees::Flag(name)),
-    }
-}
-
-/// `{ by = "self", who }` is `Native`; `{ by = <membership kind key>, of, who, on?, at?, from?, until?, unless? }` is a
-/// `Via` whose fields `crate::via` checks against the kinds once all are read (the membership kind key stays in
-/// `membership` until then).
-fn membership_rule(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
-    let by = checked_text(&mut entry, "by", names::kebab)?;
-    if by == "self" {
-        let who = checked_text(&mut entry, "who", names::field_name)?;
-        if !kind.fields.iter().any(|f| f.name == who) {
-            return Err(entry.error(Fault::SheetEntryUnknown, "who"));
-        }
-        entry.finish()?;
-        return Ok(Sees::Native);
-    }
-    let link = checked_text(&mut entry, "of", names::field_name)?;
-    let who = checked_text(&mut entry, "who", names::field_name)?;
-    let mut optional = |key| checked_optional(&mut entry, key, names::field_name);
-    let (on, at, from, until, unless) = (
-        optional("on")?,
-        optional("at")?,
-        optional("from")?,
-        optional("until")?,
-        optional("unless")?,
-    );
-    let window = [("at", &at), ("from", &from), ("until", &until)];
-    let given = window.iter().any(|(_, v)| v.is_some()) || unless.is_some();
-    if let Some((key, _)) = window.iter().find(|(_, v)| given && v.is_none()) {
-        return Err(entry.error(Fault::KeyMissing, key));
-    }
-    entry.finish()?;
-    Ok(Sees::Via {
-        membership: by,
-        link,
-        who,
-        on,
-        at,
-        from,
-        until,
-        unless,
-    })
 }
 
 fn policies(section: &mut Section, kind: &str) -> Result<Vec<Policy>, FspError> {

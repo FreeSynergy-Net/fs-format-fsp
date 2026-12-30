@@ -1,0 +1,109 @@
+//! Reading the `sees` of one kind: who sees a record (the owner, a flag, a flag only through a projection, a membership).
+//!
+//! Pattern: Interpreter - an array of tables walked once; each entry maps onto one closed shape of [`Sees`].
+
+use toml::Value;
+
+use crate::read::{checked_optional, checked_text};
+use crate::table::Section;
+use crate::{Fault, FieldType, FspError, KindSource, MAX_ENTRIES, Sees, names};
+
+/// Two or more `sees` entries collapse to `Native`, whatever their shapes: the generic words then serve the OWNER only,
+/// never wider, and the module's own words serve everyone else. No entry of the list widens a generic word.
+pub(crate) fn sees(section: &mut Section, kind: &KindSource) -> Result<Sees, FspError> {
+    // A table form (`sees = { via = "author" }`) is `type-wrong` here: the grammar has the array only.
+    let entries = section.sections("sees", MAX_ENTRIES)?;
+    let count = entries.len();
+    let mut shape = Sees::Owner;
+    for entry in entries {
+        shape = sees_entry(entry, kind)?;
+    }
+    Ok(if count > 1 { Sees::Native } else { shape })
+}
+
+fn sees_entry(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
+    if entry.has("by") {
+        return membership_rule(entry, kind);
+    }
+    if entry.has("via") {
+        let via = checked_text(&mut entry, "via", names::field_name)?;
+        if !kind.refs.iter().any(|(name, _)| *name == via) {
+            return Err(entry.error(Fault::SheetEntryUnknown, "via"));
+        }
+        entry.finish()?;
+        return Ok(Sees::Native);
+    }
+    let (pairs, place) = entry.into_entries();
+    // `{ <flag> = true }`, or the same with `only_through = "<projection>"`: the flag sight that reaches a neighbour module only as that projection.
+    let through = pairs.iter().find(|(key, _)| key == "only_through");
+    let rest: Vec<_> = pairs
+        .iter()
+        .filter(|(key, _)| key != "only_through")
+        .collect();
+    let [(key, Value::Boolean(true))] = rest.as_slice() else {
+        return Err(FspError::new(Fault::SeesUnknown, place));
+    };
+    let place_key = format!("{place}.{key}");
+    let name = names::field_name(key).map_err(|fault| FspError::new(fault, place_key.clone()))?;
+    match kind.fields.iter().find(|f| f.name == name) {
+        None => return Err(FspError::new(Fault::SheetEntryUnknown, place_key)),
+        Some(f) if f.field_type != FieldType::Bool => {
+            return Err(FspError::new(Fault::SeesFlagNotFlag, place_key));
+        }
+        Some(_) => {}
+    }
+    let Some((_, value)) = through else {
+        return Ok(Sees::Flag(name));
+    };
+    let place_through = format!("{place}.only_through");
+    let Value::String(text) = value else {
+        return Err(FspError::new(Fault::TypeWrong, place_through));
+    };
+    let projection =
+        names::kebab(text).map_err(|fault| FspError::new(fault, place_through.clone()))?;
+    Ok(Sees::FlagThrough {
+        flag: name,
+        projection,
+    })
+}
+
+/// `{ by = "self", who }` is `Native`; `{ by = <membership kind key>, of, who, on?, at?, from?, until?, unless? }` is a
+/// `Via` whose fields `crate::via` checks against the kinds once all are read (the membership kind key stays in
+/// `membership` until then).
+fn membership_rule(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
+    let by = checked_text(&mut entry, "by", names::kebab)?;
+    if by == "self" {
+        let who = checked_text(&mut entry, "who", names::field_name)?;
+        if !kind.fields.iter().any(|f| f.name == who) {
+            return Err(entry.error(Fault::SheetEntryUnknown, "who"));
+        }
+        entry.finish()?;
+        return Ok(Sees::Native);
+    }
+    let link = checked_text(&mut entry, "of", names::field_name)?;
+    let who = checked_text(&mut entry, "who", names::field_name)?;
+    let mut optional = |key| checked_optional(&mut entry, key, names::field_name);
+    let (on, at, from, until, unless) = (
+        optional("on")?,
+        optional("at")?,
+        optional("from")?,
+        optional("until")?,
+        optional("unless")?,
+    );
+    let window = [("at", &at), ("from", &from), ("until", &until)];
+    let given = window.iter().any(|(_, v)| v.is_some()) || unless.is_some();
+    if let Some((key, _)) = window.iter().find(|(_, v)| given && v.is_none()) {
+        return Err(entry.error(Fault::KeyMissing, key));
+    }
+    entry.finish()?;
+    Ok(Sees::Via {
+        membership: by,
+        link,
+        who,
+        on,
+        at,
+        from,
+        until,
+        unless,
+    })
+}

@@ -224,6 +224,8 @@ faults! {
     FollowsTwice => "follows-twice", "a kind has at most one follows field";
     /// The `follows` of the kinds of a sheet make a circle (a kind follows itself, or A follows B and B follows A).
     FollowsCycle => "follows-cycle", "the follows of the kinds make a circle";
+    /// `only_through` names no projection of the sheet, one that does not list the kind, or one that lets out a part or a computed column.
+    FlagThroughProjection => "flag-through-projection", "only_through names no usable projection";
     /// `store = "none"` and `served_by` do not come together (one of the two keys alone).
     StorePairBroken => "store-pair-broken", "store none and served_by come together";
     /// A kind with `store = "none"` offers a generic records word: a set other than `records.read`, or a policy on `create`, `update` or `delete`.

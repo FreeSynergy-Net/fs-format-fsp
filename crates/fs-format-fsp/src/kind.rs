@@ -109,6 +109,14 @@ pub enum Sees {
     Shared,
     /// Every person sees a record whose flag field (kebab name, a `flag` field of the kind) is set.
     Flag(String),
+    /// The same flag, but a person other than the owner sees a flagged record ONLY as the fields of the named projection of the sheet (`only_through`);
+    /// the generic words serve the owner only. The reader checks the projection (see `crate::through_check`); the host evaluates the sight.
+    FlagThrough {
+        /// The flag field (kebab, a `flag` field of the kind).
+        flag: String,
+        /// The projection (kebab, a `[projections.<name>]` of the sheet that lists this kind).
+        projection: String,
+    },
     /// A person sees a record through ONE membership record (one hop, the membership kind is a kind of the same sheet):
     /// a membership whose `link` points at the record's container and whose `who` is the person. With a time window
     /// (`at`, `from`, `until`, all three or none) the person sees only records whose `at` lies in the stay, unless the
