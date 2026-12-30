@@ -21,7 +21,7 @@ use crate::read_part::part;
 use crate::table::Section;
 use crate::{
     AiAccess, Fault, FieldType, FspError, KIND_VERSION, KindSource, MAX_ENTRIES, MAX_FIELDS,
-    Policy, PolicyRule, Sees, WordSet, names,
+    Policy, PolicyRule, Sees, names,
 };
 
 pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), FspError> {
@@ -33,6 +33,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         Some(word) => AiAccess::from_word(&word)
             .ok_or_else(|| section.error(Fault::WordUnknown, "ai_access"))?,
     };
+    let (store, in_timeline) = crate::store::read(&mut section)?;
     let title = checked_text(&mut section, "names", names::field_name)?;
     let mut read = section
         .sections("field", MAX_FIELDS)?
@@ -76,8 +77,10 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         follows: None,
         unique: Vec::new(),
         one_per_owner: section.flag("one_per_owner")?,
+        store,
+        in_timeline,
         sees: Sees::Owner,
-        sets: sets(&mut section)?,
+        sets: crate::read_sets::sets(&mut section)?,
         ai_access,
         extends: checked_texts(
             &mut section,
@@ -120,9 +123,19 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
     {
         return Err(section.error(Fault::ComputedNotWordWritten, "field"));
     }
+    close(source, section, &key)
+}
+
+/// The last keys of a kind: who sees it, its membership and its word policies; then nothing may be left in the table.
+fn close(
+    mut source: KindSource,
+    mut section: Section,
+    key: &str,
+) -> Result<(KindSource, Vec<Policy>), FspError> {
     source.member = read_member::read(&mut section, &source)?;
     source.sees = sees(&mut section, &source)?;
-    let policies = policies(&mut section, &key)?;
+    let policies = policies(&mut section, key)?;
+    crate::store::check_words(&source, &policies, &section)?;
     section.finish()?;
     Ok((source, policies))
 }
@@ -165,23 +178,6 @@ fn spread(source: &mut KindSource, read: Vec<ReadField>) -> Vec<String> {
         }
     }
     followers
-}
-
-fn sets(section: &mut Section) -> Result<Vec<WordSet>, FspError> {
-    let mut out = Vec::new();
-    for mut entry in section.sections("sets", MAX_ENTRIES)? {
-        let word = entry.text("set")?;
-        let set = WordSet::from_word(&word).ok_or_else(|| entry.error(Fault::SetUnknown, "set"))?;
-        if entry.number("version", 0, i64::MAX)? != Some(1) {
-            return Err(entry.error(Fault::SetVersionUnknown, "version"));
-        }
-        if out.contains(&set) {
-            return Err(entry.error(Fault::SetTwice, "set"));
-        }
-        entry.finish()?;
-        out.push(set);
-    }
-    Ok(out)
 }
 
 /// Two or more `sees` entries collapse to `Native`, whatever their shapes: the generic words then serve the OWNER only,

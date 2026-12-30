@@ -32,12 +32,12 @@ fn a_single_scalar_field_may_be_unique() {
 fn a_kind_without_the_key_has_no_unique_field() {
     let parsed = parse_module(&with("{ name = \"slug\", basic = \"text\" }"))
         .unwrap_or_else(|e| panic!("{e}"));
-    assert!(parsed.kinds[0].unique.is_empty());
+    assert_eq!(parsed.kinds[0].unique, [] as [String; 0]);
     let off = parse_module(&with(
         "{ name = \"slug\", basic = \"text\", unique = false }",
     ))
     .unwrap_or_else(|e| panic!("{e}"));
-    assert!(off.kinds[0].unique.is_empty());
+    assert_eq!(off.kinds[0].unique, [] as [String; 0]);
 }
 
 #[test]
@@ -101,5 +101,5 @@ fn a_kind_sheet_with_the_key_is_read_whole() {
     assert_eq!(names, ["title", "feature", "state"]);
     assert!(kind.fields[1].required);
     assert_eq!(kind.unique, ["feature"]);
-    assert!(kind.read_only.is_empty());
+    assert_eq!(kind.read_only, [] as [String; 0]);
 }
