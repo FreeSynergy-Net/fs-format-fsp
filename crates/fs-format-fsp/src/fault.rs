@@ -224,4 +224,6 @@ faults! {
     FollowsCycle => "follows-cycle", "the follows of the kinds make a circle";
     /// `store = "none"` and `served_by` do not come together (one of the two keys alone).
     StorePairBroken => "store-pair-broken", "store none and served_by come together";
+    /// A kind with `store = "none"` offers a generic records word: a set other than `records.read`, or a policy on `create`, `update` or `delete`.
+    StoreNoneWithWords => "store-none-with-words", "a kind without a table offers no generic records word";
 }
