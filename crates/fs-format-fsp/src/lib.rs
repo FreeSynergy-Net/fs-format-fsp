@@ -30,6 +30,7 @@
 //!
 //! Pattern: Interpreter - a TOML document walked once into one value; Value Object - the result is plain, checked data.
 
+mod ai_access;
 mod declared;
 mod error;
 mod fault;
@@ -63,6 +64,7 @@ mod store;
 mod table;
 mod via;
 
+pub use ai_access::AiAccess;
 pub use declared::Declared;
 pub use error::FspError;
 pub use fault::Fault;
@@ -71,7 +73,7 @@ pub use header::Role;
 pub use history::{FieldHistory, Finite, Renamed, Scalar};
 pub use host_pattern::HostPattern;
 pub use kind::{
-    AiAccess, ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, Sees, WordSet,
+    ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, Sees, WordSet,
 };
 pub use member::{CompareKey, Member};
 pub use model::{

@@ -101,8 +101,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         return Err(section.error(Fault::FollowsTwice, "field"));
     }
     source.follows = followers.into_iter().next();
-    // A kind that extends another takes its title from the parent when it declares none: the host checks the name after it has resolved
-    // `extends` (a name that no ancestor supplies is refused there). A kind without `extends` must declare its title itself.
+    // A kind that extends another takes a missing title from its parent (the host checks it after `extends`); any other kind declares its title.
     if source.extends.is_empty() && !source.fields.iter().any(|f| f.name == source.title) {
         return Err(section.error(Fault::SheetEntryUnknown, "names"));
     }
