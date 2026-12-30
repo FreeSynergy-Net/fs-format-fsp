@@ -9,7 +9,7 @@
 use toml::Value;
 
 use crate::table::Section;
-use crate::{Fault, FspError};
+use crate::{Fault, FspError, KindSource, Policy, PolicyRule, WordSet};
 
 /// The host read words that may serve a kind that has no table of its own (a closed list the host knows).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -68,4 +68,29 @@ pub(crate) fn read(section: &mut Section) -> Result<(Store, bool), FspError> {
         Some(_) => return Err(section.error(Fault::TypeWrong, "in_timeline")),
     };
     Ok((kept, in_timeline))
+}
+
+/// The generic words a policy may name: a kind without a table has none of them.
+const WRITE_WORDS: [&str; 3] = ["create", "update", "delete"];
+
+/// A kind with `store = "none"` offers only `records.read` and no policy on a generic write word.
+pub(crate) fn check_words(
+    kind: &KindSource,
+    policies: &[Policy],
+    section: &Section,
+) -> Result<(), FspError> {
+    if kind.store == Store::Host {
+        return Ok(());
+    }
+    if kind.sets.iter().any(|set| *set != WordSet::Read) {
+        return Err(section.error(Fault::StoreNoneWithWords, "sets"));
+    }
+    // `absent` on such a word only says again what the kind already is: it stays allowed.
+    let named = policies.iter().any(|policy| {
+        matches!(&policy.rule, PolicyRule::Word { word, .. } if WRITE_WORDS.contains(&word.as_str()))
+    });
+    if named {
+        return Err(section.error(Fault::StoreNoneWithWords, "words"));
+    }
+    Ok(())
 }

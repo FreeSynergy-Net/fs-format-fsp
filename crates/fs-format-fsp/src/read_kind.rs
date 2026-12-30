@@ -126,6 +126,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
     source.member = read_member::read(&mut section, &source)?;
     source.sees = sees(&mut section, &source)?;
     let policies = policies(&mut section, &key)?;
+    crate::store::check_words(&source, &policies, &section)?;
     section.finish()?;
     Ok((source, policies))
 }

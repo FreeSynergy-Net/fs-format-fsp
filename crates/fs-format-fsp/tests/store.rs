@@ -67,3 +67,35 @@ fn a_kind_can_say_it_never_shows_in_a_timeline() {
         at(Fault::TypeWrong, "kinds[0].in_timeline")
     );
 }
+
+const NONE: &str = "store = \"none\"\nserved_by = \"person_feed\"\n";
+
+#[test]
+fn a_kind_without_a_table_offers_only_the_reads() {
+    let read = format!("{NONE}sets = [{{ set = \"records.read\", version = 1 }}]");
+    assert!(parse_module(&with_kind(&read)).is_ok());
+    for set in ["records", "records.trash", "records.versions"] {
+        let text = format!("{NONE}sets = [{{ set = \"{set}\", version = 1 }}]");
+        assert_eq!(
+            refused(&with_kind(&text)),
+            at(Fault::StoreNoneWithWords, "kinds[0].sets"),
+            "{set}"
+        );
+    }
+}
+
+#[test]
+fn a_kind_without_a_table_has_no_policy_on_a_write_word() {
+    for word in ["create", "update", "delete"] {
+        let text = format!("{NONE}words = [{{ word = \"{word}\", human_only = true }}]");
+        assert_eq!(
+            refused(&with_kind(&text)),
+            at(Fault::StoreNoneWithWords, "kinds[0].words"),
+            "{word}"
+        );
+    }
+    let absent = format!("{NONE}absent = [{{ function = \"delete\", reason = \"gone\" }}]");
+    assert!(parse_module(&with_kind(&absent)).is_ok());
+    let host = "words = [{ word = \"delete\", human_only = true }]";
+    assert!(parse_module(&with_kind(host)).is_ok());
+}
