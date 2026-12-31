@@ -60,7 +60,7 @@ fn a_description_is_a_relative_path_without_parent_parts() {
 
 #[test]
 fn a_description_outside_flows_is_refused() {
-    for path in ["forms/a.toml", "a.toml", "flows/", "flowsx/a.toml"] {
+    for path in ["forms/a.toml", "a.toml", "flowsx/a.toml"] {
         let text = with(&format!(
             "[[flow]]\nname = \"a\"\ndescription = \"{path}\"\n"
         ));

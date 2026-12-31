@@ -56,7 +56,7 @@ kebab_value!(
     IconName
 );
 
-/// A path inside the package root: relative, no `..` part, no leading `/`, no backslash, no colon.
+/// A path inside the package root: relative, no empty, `.` or `..` part (so no leading, trailing or doubled `/`), no backslash, no colon, no control character.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct DescriptionPath(String);
 
@@ -64,12 +64,13 @@ impl DescriptionPath {
     /// The path `text`.
     ///
     /// # Errors
-    /// [`Fault::PathInvalid`] for an empty path, a leading `/`, a backslash, a colon, a NUL or a `..` part.
+    /// [`Fault::PathInvalid`] for an empty path, an empty, `.` or `..` part (`/a`, `a/`, `a//b`, `a/./b`), a backslash, a colon or a control character (NUL, newline, tab, ...).
     pub fn parse(text: &str) -> Result<Self, Fault> {
         let bad = text.is_empty()
             || text.starts_with('/')
-            || text.contains(['\\', ':', '\0'])
-            || text.split('/').any(|part| part == "..");
+            || text.contains(['\\', ':'])
+            || text.chars().any(char::is_control)
+            || text.split('/').any(|part| matches!(part, "" | "." | ".."));
         if bad {
             return Err(Fault::PathInvalid);
         }
