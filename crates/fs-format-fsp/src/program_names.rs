@@ -44,6 +44,10 @@ kebab_value!(
     TextKey
 );
 kebab_value!(
+    /// The name of a workflow (flow) a program ships (`new-contact`); a kebab word, unique in the program file.
+    FlowName
+);
+kebab_value!(
     /// The id of a component a frontend is built from (`list-view`); a kebab word, checked here, looked up elsewhere.
     ComponentId
 );

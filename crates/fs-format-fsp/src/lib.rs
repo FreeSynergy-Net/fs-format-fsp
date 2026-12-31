@@ -90,8 +90,8 @@ pub use offers::{
     value_kind,
 };
 pub use part::{ColumnNames, OneOf};
-pub use program_model::{Component, Frontend, ModuleNeed, ProgramFile};
-pub use program_names::{ComponentId, DescriptionPath, IconName, TextKey};
+pub use program_model::{Component, Flow, Frontend, ModuleNeed, ProgramFile};
+pub use program_names::{ComponentId, DescriptionPath, FlowName, IconName, TextKey};
 pub use read_sees::SEES_MOST;
 pub use sees::{Holder, Sees};
 pub use service::ServiceSpec;

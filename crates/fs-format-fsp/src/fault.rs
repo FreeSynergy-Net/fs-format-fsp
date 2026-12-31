@@ -44,7 +44,11 @@ faults! {
     SectionNotForRole => "section-not-for-role", "section is not for the role of this file";
     /// A path is not relative inside the package.
     PathInvalid => "path-invalid", "not a relative path inside the package";
-    /// A module, a frontend or a component is named twice in a program file.
+    /// A `[[flow]]` description path is not under `flows/`.
+    FlowPathOutside => "flow-path-outside", "flow description is not a file under flows/";
+    /// A file a `[[flow]]` names is not in the package.
+    FlowMissing => "flow-missing", "flow description file is not in the package";
+    /// A module, a frontend, a flow or a component is named twice in a program file.
     NameTwice => "name-twice", "name given twice";
     /// No frontend of a program file has `start = true`.
     NoStartFrontend => "no-start-frontend", "no frontend with start = true";

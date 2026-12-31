@@ -6,7 +6,7 @@ use fs_core_command::{Command, FrontendName, Mode, Target};
 use fs_core_value::{ModuleName, ProgramName};
 use semver::{Version, VersionReq};
 
-use crate::{ComponentId, DescriptionPath, IconName, TextKey};
+use crate::{ComponentId, DescriptionPath, Fault, FlowName, FspError, IconName, TextKey};
 
 /// A module the program needs.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,6 +26,15 @@ pub struct Frontend {
     pub description: DescriptionPath,
     /// Whether it is the one the program opens in without a choice.
     pub start: bool,
+}
+
+/// A workflow the program ships: its name and the description file below `flows/`. A workflow several programs use belongs to its module.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Flow {
+    /// The flow, unique in the program file.
+    pub name: FlowName,
+    /// The description file, a path inside the package that starts with `flows/` (no `..`, no absolute path, no link).
+    pub description: DescriptionPath,
 }
 
 /// A component a frontend is built from: its id and the lowest version it works with. Ids and floors only: the chosen
@@ -48,6 +57,7 @@ pub struct ProgramFile {
     pub(crate) icon: IconName,
     pub(crate) modules: Vec<ModuleNeed>,
     pub(crate) frontends: Vec<Frontend>,
+    pub(crate) flows: Vec<Flow>,
     pub(crate) components: Vec<Component>,
 }
 
@@ -86,6 +96,29 @@ impl ProgramFile {
     #[must_use]
     pub fn frontends(&self) -> &[Frontend] {
         &self.frontends
+    }
+
+    /// The workflows the program ships, in file order.
+    #[must_use]
+    pub fn flows(&self) -> &[Flow] {
+        &self.flows
+    }
+
+    /// Every flow description file must be in the package: `exists` answers for one path inside the package (the installer's own view; the
+    /// format does no file access).
+    ///
+    /// # Errors
+    /// [`Fault::FlowMissing`] at `flow[n].description` for the first named file that is not there.
+    pub fn check_flow_files(&self, exists: impl Fn(&str) -> bool) -> Result<(), FspError> {
+        for (at, flow) in self.flows.iter().enumerate() {
+            if !exists(flow.description.as_str()) {
+                return Err(FspError::new(
+                    Fault::FlowMissing,
+                    format!("flow[{at}].description"),
+                ));
+            }
+        }
+        Ok(())
     }
 
     /// The components the frontends are built from, in file order.
