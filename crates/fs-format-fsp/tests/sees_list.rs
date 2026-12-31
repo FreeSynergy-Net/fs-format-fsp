@@ -3,7 +3,7 @@
 mod common;
 
 use common::{at, refused, sheet};
-use fs_format_fsp::{Fault, SEES_MOST, Sees, parse_module};
+use fs_format_fsp::{Fault, Holder, SEES_MOST, Sees, parse_module};
 
 const FLAG: &str = "{ name = \"published\", basic = \"flag\", read_only = true }";
 const OTHER: &str = "{ name = \"shared\", basic = \"flag\", read_only = true }";
@@ -141,4 +141,39 @@ fn a_badly_spelt_qualified_name_is_refused_at_by() {
             "{bad}"
         );
     }
+}
+
+#[test]
+fn a_via_may_ask_for_a_human_holder_and_an_in_force_stay() {
+    let line = "sees = [{ by = \"groups.EffectiveMembership\", of = \"group\", who = \"person\", from = \"since\", until = \"left\", holder = \"human\" }]";
+    let fields = [FLAG, OTHER, AUTHOR, GROUP, WHO];
+    let text = sheet("", line, &fields, "");
+    let sees = parse_module(&text).expect("via").kinds.remove(0).sees;
+    let [
+        Sees::Via {
+            holder,
+            at,
+            from,
+            until,
+            ..
+        },
+    ] = sees.as_slice()
+    else {
+        panic!("one via");
+    };
+    assert_eq!(*holder, Some(Holder::Human));
+    assert_eq!(
+        (at.as_deref(), from.as_deref(), until.as_deref()),
+        (None, Some("since"), Some("left"))
+    );
+    let bad = line.replace("human", "robot");
+    assert_eq!(
+        refused(&sheet("", &bad, &fields, "")),
+        at(Fault::SeesUnknown, "kinds[0].sees[0].holder")
+    );
+    let half = "sees = [{ by = \"groups.EffectiveMembership\", of = \"group\", who = \"person\", from = \"since\" }]";
+    assert_eq!(
+        refused(&sheet("", half, &fields, "")),
+        at(Fault::KeyMissing, "kinds[0].sees[0].until")
+    );
 }

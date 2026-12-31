@@ -94,6 +94,7 @@ fn the_message_rule_parses_into_one_closed_via() {
         from: Some("joined-at".to_owned()),
         until: Some("left-at".to_owned()),
         unless: Some("shared-history".to_owned()),
+        holder: None,
     };
     assert_eq!(parsed.kinds[2].sees, [wanted]);
     let Sees::Via { on, at: time, .. } = &parsed.kinds[0].sees[0] else {
@@ -108,13 +109,24 @@ fn each_missing_field_is_refused() {
         refused(&with_rule(&without("by"))),
         at(Fault::SeesUnknown, &place(""))
     );
-    for key in ["of", "who", "at", "from", "until"] {
+    for key in ["of", "who", "from", "until"] {
         assert_eq!(
             refused(&with_rule(&without(key))),
             at(Fault::KeyMissing, &place(key)),
             "{key}"
         );
     }
+    // Without `at` the stay must be in force NOW (the host's clock): the rule stands.
+    let now = parse_module(&with_rule(&without("at"))).expect("in force now");
+    assert!(matches!(
+        &now.kinds[2].sees[0],
+        Sees::Via {
+            at: None,
+            from: Some(_),
+            until: Some(_),
+            ..
+        }
+    ));
     // Without `on` the record itself is the container, and a message is no conversation.
     assert_eq!(
         refused(&with_rule(&without("on"))),
@@ -124,7 +136,7 @@ fn each_missing_field_is_refused() {
     let alone = "by = \"memberships\", of = \"conversation\", who = \"person\", on = \"context\", unless = \"sharedHistory\"";
     assert_eq!(
         refused(&with_rule(alone)),
-        at(Fault::KeyMissing, &place("at"))
+        at(Fault::KeyMissing, &place("from"))
     );
     assert!(parse_module(&with_rule(&without("unless"))).is_ok());
 }

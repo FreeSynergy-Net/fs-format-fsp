@@ -6,7 +6,7 @@ use toml::Value;
 
 use crate::read::{checked_optional, checked_text};
 use crate::table::Section;
-use crate::{Fault, FieldType, FspError, KindSource, Sees, names};
+use crate::{Fault, FieldType, FspError, Holder, KindSource, Sees, names};
 
 /// The `sees` list of a kind: at most four entries, read as OR (a person sees a record when ANY entry admits them), each mapped onto one closed
 /// shape. No entry of a closed shape stands twice, and one flag never stands under both `Flag` and `FlagThrough`. An empty or absent list is the owner only.
@@ -119,11 +119,17 @@ fn membership_rule(mut entry: Section, kind: &KindSource) -> Result<Sees, FspErr
         optional("until")?,
         optional("unless")?,
     );
-    let window = [("at", &at), ("from", &from), ("until", &until)];
-    let given = window.iter().any(|(_, v)| v.is_some()) || unless.is_some();
+    // a window is `from` and `until` (the stay), checked against the record's `at`, or against the host's clock when there is no `at` (in force now)
+    let window = [("from", &from), ("until", &until)];
+    let given = at.is_some() || unless.is_some() || window.iter().any(|(_, v)| v.is_some());
     if let Some((key, _)) = window.iter().find(|(_, v)| given && v.is_none()) {
         return Err(entry.error(Fault::KeyMissing, key));
     }
+    let holder = match entry.optional_text("holder")? {
+        None => None,
+        Some(word) if word == "human" => Some(Holder::Human),
+        Some(_) => return Err(entry.error(Fault::SeesUnknown, "holder")),
+    };
     entry.finish()?;
     Ok(Sees::Via {
         module,
@@ -135,5 +141,6 @@ fn membership_rule(mut entry: Section, kind: &KindSource) -> Result<Sees, FspErr
         from,
         until,
         unless,
+        holder,
     })
 }

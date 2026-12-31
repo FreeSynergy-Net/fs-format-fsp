@@ -74,6 +74,7 @@ pub use fsp::{Fsp, parse, parse_module, parse_program, parse_program_command};
 pub use header::Role;
 pub use history::{FieldHistory, Finite, Renamed, Scalar};
 pub use host_pattern::HostPattern;
+pub use kind::Holder;
 pub use kind::{
     ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, Sees, WordSet,
 };

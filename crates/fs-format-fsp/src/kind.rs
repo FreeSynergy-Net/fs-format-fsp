@@ -100,6 +100,13 @@ pub struct PartSource {
     pub native_only: bool,
 }
 
+/// Who may hold a membership for it to count in a `Via` entry (`holder = "..."`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Holder {
+    /// A human person: a group, a foreign account, an AI seat or an unknown holder gives no sight. The host decides from the person the `who` reference points at.
+    Human,
+}
+
 /// One way a person other than the owner sees a record of a kind: the closed shapes the host evaluates. A kind lists at most four (`KindSource::sees`);
 /// a person sees a record when ANY entry admits them (an empty list = the owner only; the owner always sees).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -119,7 +126,7 @@ pub enum Sees {
     /// A person sees a record through ONE membership record (one hop, the membership kind is a kind of the same sheet):
     /// a membership whose `link` points at the record's container and whose `who` is the person. With a time window
     /// (`at`, `from`, `until`, all three or none) the person sees only records whose `at` lies in the stay, unless the
-    /// stay's `unless` flag is set. Every field name is kebab and checked by the format (existence, type, `unless`
+    /// stay's `unless` flag is set. With `from` and `until` but no `at`, the stay must be IN FORCE NOW (the host's clock; an empty end is open). Every field name is kebab and checked by the format (existence, type, `unless`
     /// read-only); the host evaluates it at read time against its clock.
     Via {
         /// Another sheet (its module name, kebab) whose kind `membership` is: `Some` when the entry says `by = "<module>.<Kind>"`. The reader checks only
@@ -142,6 +149,8 @@ pub enum Sees {
         until: Option<String>,
         /// The membership's flag that lifts the window (`shared-history`); always in the membership's `read_only`.
         unless: Option<String>,
+        /// Who may hold the membership (`holder = "human"`); `None` = any holder the `who` reference can point at.
+        holder: Option<Holder>,
     },
     /// A rule no closed shape covers (`by = "self"`, `via = <field>`): the generic words serve the owner only, never wider; the module's
     /// own words serve the rest. Several `Native` entries may stand (each is its own rule).

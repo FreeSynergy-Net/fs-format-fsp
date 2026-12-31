@@ -64,6 +64,7 @@ fn check(kinds: &[KindSource], at: usize, entry: usize) -> Result<Option<String>
         from,
         until,
         unless,
+        ..
     } = &record.sees[entry]
     else {
         return Ok(None);
