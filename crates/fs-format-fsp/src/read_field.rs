@@ -69,14 +69,14 @@ fn basic(section: &mut Section) -> Result<FieldType, FspError> {
         "object" => FieldType::Object(object_kind(section)?),
         _ => return Err(section.error(Fault::BasicUnknown, "basic")),
     };
+    if !matches!(field_type, FieldType::Object(_)) && section.has("object") {
+        return Err(section.error(Fault::ObjectMisplaced, "object"));
+    }
     if matches!(field_type, FieldType::Enum(_)) {
         return choices(section).map(FieldType::Enum);
     }
     if section.has("choices") {
         return Err(section.error(Fault::ChoicesMisplaced, "choices"));
-    }
-    if !matches!(field_type, FieldType::Object(_)) && section.has("object") {
-        return Err(section.error(Fault::ObjectMisplaced, "object"));
     }
     Ok(field_type)
 }

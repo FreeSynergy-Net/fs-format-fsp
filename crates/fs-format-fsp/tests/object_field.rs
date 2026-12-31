@@ -83,3 +83,17 @@ fn an_object_field_is_not_unique() {
         with_field("{ name = \"where\", basic = \"object\", object = \"Place\", unique = true }");
     assert_eq!(refused(&text).0, fs_format_fsp::Fault::FieldUniqueNotScalar);
 }
+
+#[test]
+fn object_on_a_choice_field_is_refused_too() {
+    let text = with_field(
+        "{ name = \"state\", basic = \"choice\", choices = [\"a\"], object = \"Place\" }",
+    );
+    assert_eq!(
+        refused(&text),
+        at(
+            fs_format_fsp::Fault::ObjectMisplaced,
+            "kinds[0].field[1].object"
+        )
+    );
+}
