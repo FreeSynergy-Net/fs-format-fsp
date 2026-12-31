@@ -152,7 +152,7 @@ fn a_via_may_ask_for_a_human_holder_and_an_in_force_stay() {
     let [
         Sees::Via {
             holder,
-            at,
+            at: time,
             from,
             until,
             ..
@@ -163,7 +163,7 @@ fn a_via_may_ask_for_a_human_holder_and_an_in_force_stay() {
     };
     assert_eq!(*holder, Some(Holder::Human));
     assert_eq!(
-        (at.as_deref(), from.as_deref(), until.as_deref()),
+        (time.as_deref(), from.as_deref(), until.as_deref()),
         (None, Some("since"), Some("left"))
     );
     let bad = line.replace("human", "robot");
