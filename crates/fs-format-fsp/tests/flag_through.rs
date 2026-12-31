@@ -25,10 +25,10 @@ fn a_flag_sight_through_a_projection_is_read() {
     let kind = &parse_module(&text).unwrap().kinds[0];
     assert_eq!(
         kind.sees,
-        Sees::FlagThrough {
+        [Sees::FlagThrough {
             flag: "published".to_owned(),
             projection: "names".to_owned()
-        }
+        }]
     );
     let plain = with(
         "sees = [{ published = true }]",
@@ -36,7 +36,7 @@ fn a_flag_sight_through_a_projection_is_read() {
     );
     assert_eq!(
         parse_module(&plain).unwrap().kinds[0].sees,
-        Sees::Flag("published".to_owned())
+        [Sees::Flag("published".to_owned())]
     );
 }
 
@@ -44,7 +44,7 @@ fn a_flag_sight_through_a_projection_is_read() {
 fn the_projection_must_exist_list_the_kind_and_hold_plain_fields() {
     assert_eq!(
         refused(&with(THROUGH, "")),
-        at(Fault::FlagThroughProjection, "kinds[0].sees")
+        at(Fault::FlagThroughProjection, "kinds[0].sees[0]")
     );
     assert_eq!(
         refused(&with(THROUGH, &projection("tasks", "\"title\""))),
@@ -53,13 +53,13 @@ fn the_projection_must_exist_list_the_kind_and_hold_plain_fields() {
     let other = "[projections.other]\nwords = [\"notes.other.get\"]\nkinds = [{ kind = \"notes\", fields = [\"title\"] }]\n";
     assert_eq!(
         refused(&with(THROUGH, other)),
-        at(Fault::FlagThroughProjection, "kinds[0].sees")
+        at(Fault::FlagThroughProjection, "kinds[0].sees[0]")
     );
     let computed = projection("notes", "\"title\", \"who\"");
     let kind = format!("{THROUGH}\nword_written = [\"who\"]");
     assert_eq!(
         refused(&sheet("", &kind, &[FLAG, WHO], &computed)),
-        at(Fault::FlagThroughProjection, "kinds[0].sees")
+        at(Fault::FlagThroughProjection, "kinds[0].sees[0]")
     );
 }
 

@@ -2,10 +2,9 @@
 //!
 //! Pattern: Interpreter - one table walked once; `sees` maps onto the closed shapes, the rest onto `Native`.
 //!
-//! `sees` is an array of tables. No key or an empty array is `Owner`. One entry `{ <flag> = true }` is `Flag` and must
-//! name a `flag` field of the kind. One entry `{ by = <membership kind key>, of, who, ... }` is `Via` (checked across
-//! the kinds by `crate::via`). `Native` (owner only on the generic words, never wider) is what is left: one entry
-//! `{ by = "self", who }`, one entry `{ via = <reference field> }`, and more than one entry.
+//! `sees` is a list of at most four tables, read as OR; no key or an empty array = the owner only. An entry `{ <flag> = true }` is `Flag` and must
+//! name a `flag` field of the kind. An entry `{ by = <membership kind key or module.Kind>, of, who, ... }` is `Via` (checked across
+//! the kinds by `crate::via`). `Native` (owner only on the generic words, never wider) is `{ by = "self", who }` and `{ via = <reference field> }`.
 
 use std::collections::HashSet;
 
@@ -19,7 +18,7 @@ use crate::read_part::part;
 use crate::table::Section;
 use crate::{
     AiAccess, Fault, FspError, KIND_VERSION, KindSource, MAX_ENTRIES, MAX_FIELDS, Policy,
-    PolicyRule, Sees, names,
+    PolicyRule, names,
 };
 
 pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), FspError> {
@@ -77,7 +76,7 @@ pub(crate) fn kind(mut section: Section) -> Result<(KindSource, Vec<Policy>), Fs
         one_per_owner: section.flag("one_per_owner")?,
         store,
         in_timeline,
-        sees: Sees::Owner,
+        sees: Vec::new(),
         sets: crate::read_sets::sets(&mut section)?,
         ai_access,
         extends: checked_texts(

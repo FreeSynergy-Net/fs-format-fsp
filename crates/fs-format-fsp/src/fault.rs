@@ -180,6 +180,12 @@ faults! {
     SheetWordIsSynonym => "sheet-word-is-synonym", "command word is a catalog synonym of another word";
     /// A `sees` entry of no known shape.
     SeesUnknown => "sees-unknown", "sees rule of no known shape";
+    /// More `sees` entries than the format reads (four).
+    SeesTooMany => "sees-too-many", "more sees entries than the format reads";
+    /// A `sees` entry of the same closed shape stands twice.
+    SeesEntryTwice => "sees-entry-twice", "sees entry stands twice";
+    /// The same flag stands under both `Flag` (the whole record) and `FlagThrough` (a projection): the whole wins, so the second entry is dead.
+    SeesFlagBoth => "sees-flag-both", "sees flag stands both whole and through a projection";
     /// A set the host does not offer.
     SetUnknown => "set-unknown", "set the host does not offer";
     /// A set version the host does not offer.

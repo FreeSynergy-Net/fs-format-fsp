@@ -85,6 +85,7 @@ fn place(key: &str) -> String {
 fn the_message_rule_parses_into_one_closed_via() {
     let parsed = parse_module(&with_rule(RULE)).expect("via sheet");
     let wanted = Sees::Via {
+        module: None,
         membership: "Membership".to_owned(),
         link: "conversation".to_owned(),
         who: "person".to_owned(),
@@ -94,8 +95,8 @@ fn the_message_rule_parses_into_one_closed_via() {
         until: Some("left-at".to_owned()),
         unless: Some("shared-history".to_owned()),
     };
-    assert_eq!(parsed.kinds[2].sees, wanted);
-    let Sees::Via { on, at: time, .. } = &parsed.kinds[0].sees else {
+    assert_eq!(parsed.kinds[2].sees, [wanted]);
+    let Sees::Via { on, at: time, .. } = &parsed.kinds[0].sees[0] else {
         panic!("the container's rule is a via")
     };
     assert_eq!((on, time), (&None, &None));

@@ -126,7 +126,7 @@ fn membership_rules_are_via_the_self_rule_native_and_sets_and_ai_access_are_carr
             link,
             who,
             ..
-        } = &kind(&sheet, key).sees
+        } = &kind(&sheet, key).sees[0]
         else {
             panic!("{key}: a via");
         };
@@ -142,7 +142,7 @@ fn membership_rules_are_via_the_self_rule_native_and_sets_and_ai_access_are_carr
         until,
         unless,
         ..
-    } = &kind(&sheet, "messages").sees
+    } = &kind(&sheet, "messages").sees[0]
     else {
         panic!("messages: a via");
     };
@@ -157,7 +157,7 @@ fn membership_rules_are_via_the_self_rule_native_and_sets_and_ai_access_are_carr
             Some("shared-history")
         ]
     );
-    assert_eq!(kind(&sheet, "read-marks").sees, Sees::Native);
+    assert_eq!(kind(&sheet, "read-marks").sees, [Sees::Native]);
     assert!(sheet.kinds.iter().all(|k| k.ai_access == AiAccess::No));
     assert_eq!(
         kind(&sheet, "conversations").sets,
@@ -202,7 +202,7 @@ fn the_document_sheet_parses_once_fixed() {
         writing.sets,
         [WordSet::Records, WordSet::Trash, WordSet::Versions]
     );
-    assert_eq!(writing.sees, Sees::Native);
+    assert_eq!(writing.sees, [Sees::Native]);
     let media = writing
         .fields
         .iter()
@@ -257,7 +257,7 @@ fn the_person_sheet_as_it_is_is_refused_for_its_missing_title() {
 fn the_person_sheet_parses_once_fixed_and_its_published_flag_is_a_flag_shape() {
     let sheet = read(&person_fixed()).expect("fixed person sheet");
     let people = kind(&sheet, "people");
-    assert_eq!(people.sees, Sees::Flag("published".to_owned()));
+    assert_eq!(people.sees, [Sees::Flag("published".to_owned())]);
     assert_eq!(people.sets, [WordSet::Read]);
     let profile = kind(&sheet, "profile");
     assert_eq!(profile.extends, ["Profile"]);

@@ -24,17 +24,20 @@ fn sees_maps_onto_the_closed_shapes() {
     let author = "{ name = \"author\", basic = \"reference\", target = \"Person\" }";
     let reader = "{ name = \"reader\", basic = \"reference\", target = \"Person\" }";
     let rows = [
-        ("", Sees::Owner),
-        ("sees = []", Sees::Owner),
+        ("", vec![]),
+        ("sees = []", vec![]),
         (
             "sees = [{ published = true }]",
-            Sees::Flag("published".to_owned()),
+            vec![Sees::Flag("published".to_owned())],
         ),
-        ("sees = [{ via = \"author\" }]", Sees::Native),
-        ("sees = [{ by = \"self\", who = \"reader\" }]", Sees::Native),
+        ("sees = [{ via = \"author\" }]", vec![Sees::Native]),
+        (
+            "sees = [{ by = \"self\", who = \"reader\" }]",
+            vec![Sees::Native],
+        ),
         (
             "sees = [{ published = true }, { via = \"author\" }]",
-            Sees::Native,
+            vec![Sees::Flag("published".to_owned()), Sees::Native],
         ),
     ];
     for (lines, shape) in rows {

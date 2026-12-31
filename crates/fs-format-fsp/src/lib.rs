@@ -91,6 +91,7 @@ pub use offers::{
 pub use part::{ColumnNames, OneOf};
 pub use program_model::{Component, Frontend, ModuleNeed, ProgramFile};
 pub use program_names::{ComponentId, DescriptionPath, IconName, TextKey};
+pub use read_sees::SEES_MOST;
 pub use service::ServiceSpec;
 pub use store::{ServedBy, Store};
 

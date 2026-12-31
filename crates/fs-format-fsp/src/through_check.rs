@@ -8,10 +8,25 @@ use crate::{Fault, FspError, KindSource, Projection, Sees};
 /// projection is what a stranger sees, so it never holds what the host fills or what is owned in parts).
 pub(crate) fn check(kinds: &[KindSource], projections: &[Projection]) -> Result<(), FspError> {
     for (at, kind) in kinds.iter().enumerate() {
-        let Sees::FlagThrough { projection, .. } = &kind.sees else {
-            continue;
+        for (entry, sees) in kind.sees.iter().enumerate() {
+            check_entry(kind, at, entry, sees, projections)?;
+        }
+    }
+    Ok(())
+}
+
+fn check_entry(
+    kind: &KindSource,
+    at: usize,
+    entry: usize,
+    sees: &Sees,
+    projections: &[Projection],
+) -> Result<(), FspError> {
+    {
+        let Sees::FlagThrough { projection, .. } = sees else {
+            return Ok(());
         };
-        let place = format!("kinds[{at}].sees");
+        let place = format!("kinds[{at}].sees[{entry}]");
         let listed = projections
             .iter()
             .find(|p| p.name == *projection)

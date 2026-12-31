@@ -100,11 +100,10 @@ pub struct PartSource {
     pub native_only: bool,
 }
 
-/// Who sees a record of a kind beyond its owner: the closed shapes the host evaluates.
+/// One way a person other than the owner sees a record of a kind: the closed shapes the host evaluates. A kind lists at most four (`KindSource::sees`);
+/// a person sees a record when ANY entry admits them (an empty list = the owner only; the owner always sees).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Sees {
-    /// The owner only (no `sees` key, or an empty list).
-    Owner,
     /// Every person may refer to and read the records (no sheet key gives it today; a host may build it in code).
     Shared,
     /// Every person sees a record whose flag field (kebab name, a `flag` field of the kind) is set.
@@ -123,6 +122,10 @@ pub enum Sees {
     /// stay's `unless` flag is set. Every field name is kebab and checked by the format (existence, type, `unless`
     /// read-only); the host evaluates it at read time against its clock.
     Via {
+        /// Another sheet (its module name, kebab) whose kind `membership` is: `Some` when the entry says `by = "<module>.<Kind>"`. The reader checks only
+        /// the names and the record's own fields (`on`, `at`); the fields of that kind are checked by the host that holds both sheets. Intended: the
+        /// effective-membership kind of the groups module, never the raw membership table.
+        module: Option<String>,
         /// The membership kind (its kind name, `Membership`).
         membership: String,
         /// The membership's reference to the container (`conversation`, sheet key `of`).
@@ -140,8 +143,8 @@ pub enum Sees {
         /// The membership's flag that lifts the window (`shared-history`); always in the membership's `read_only`.
         unless: Option<String>,
     },
-    /// A rule no closed shape covers (`by = "self"`, `via = <field>`, more than one entry): the generic words serve the
-    /// owner only, never wider; the module's own words serve the rest.
+    /// A rule no closed shape covers (`by = "self"`, `via = <field>`): the generic words serve the owner only, never wider; the module's
+    /// own words serve the rest. Several `Native` entries may stand (each is its own rule).
     Native,
 }
 
@@ -218,8 +221,8 @@ pub struct KindSource {
     pub store: crate::Store,
     /// Whether a record of this kind may show in a person's timeline (`in_timeline`, default true; a kind that never does says `false`).
     pub in_timeline: bool,
-    /// Who sees a record.
-    pub sees: Sees,
+    /// Who sees a record beyond its owner: at most four entries, read as OR; empty = the owner only.
+    pub sees: Vec<Sees>,
     /// The generic word sets offered.
     pub sets: Vec<WordSet>,
     /// The AI ceiling.

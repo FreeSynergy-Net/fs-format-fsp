@@ -6,20 +6,38 @@ use toml::Value;
 
 use crate::read::{checked_optional, checked_text};
 use crate::table::Section;
-use crate::{Fault, FieldType, FspError, KindSource, MAX_ENTRIES, Sees, names};
+use crate::{Fault, FieldType, FspError, KindSource, Sees, names};
 
-/// Two or more `sees` entries collapse to `Native`, whatever their shapes: the generic words then serve the OWNER only,
-/// never wider, and the module's own words serve everyone else. No entry of the list widens a generic word.
-pub(crate) fn sees(section: &mut Section, kind: &KindSource) -> Result<Sees, FspError> {
+/// The `sees` list of a kind: at most four entries, read as OR (a person sees a record when ANY entry admits them), each mapped onto one closed
+/// shape. No entry of a closed shape stands twice, and one flag never stands under both `Flag` and `FlagThrough`. An empty or absent list is the owner only.
+pub(crate) fn sees(section: &mut Section, kind: &KindSource) -> Result<Vec<Sees>, FspError> {
     // A table form (`sees = { via = "author" }`) is `type-wrong` here: the grammar has the array only.
-    let entries = section.sections("sees", MAX_ENTRIES)?;
-    let count = entries.len();
-    let mut shape = Sees::Owner;
-    for entry in entries {
-        shape = sees_entry(entry, kind)?;
+    let entries = section.sections("sees", SEES_MOST + 1)?;
+    if entries.len() > SEES_MOST {
+        return Err(FspError::new(Fault::SeesTooMany, section.place("sees")));
     }
-    Ok(if count > 1 { Sees::Native } else { shape })
+    let mut shapes: Vec<Sees> = Vec::new();
+    for (at, entry) in entries.into_iter().enumerate() {
+        let shape = sees_entry(entry, kind)?;
+        let place = format!("{}[{at}]", section.place("sees"));
+        if shape != Sees::Native && shapes.contains(&shape) {
+            return Err(FspError::new(Fault::SeesEntryTwice, place));
+        }
+        let flag_both = |a: &Sees, b: &Sees| match (a, b) {
+            (Sees::Flag(whole), Sees::FlagThrough { flag, .. })
+            | (Sees::FlagThrough { flag, .. }, Sees::Flag(whole)) => whole == flag,
+            _ => false,
+        };
+        if shapes.iter().any(|other| flag_both(other, &shape)) {
+            return Err(FspError::new(Fault::SeesFlagBoth, place));
+        }
+        shapes.push(shape);
+    }
+    Ok(shapes)
 }
+
+/// The most `sees` entries of one kind.
+pub const SEES_MOST: usize = 4;
 
 fn sees_entry(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
     if entry.has("by") {
@@ -71,8 +89,19 @@ fn sees_entry(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
 /// `Via` whose fields `crate::via` checks against the kinds once all are read (the membership kind key stays in
 /// `membership` until then).
 fn membership_rule(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
-    let by = checked_text(&mut entry, "by", names::kebab)?;
-    if by == "self" {
+    let by_text = entry.text("by")?;
+    // `by = "<module>.<Kind>"`: a membership kind of ANOTHER sheet (the module name in kebab, the kind in object-name form)
+    let (module, by) = match by_text.split_once('.') {
+        Some((module, kind_name)) => (
+            Some(names::kebab(module).map_err(|f| entry.error(f, "by"))?),
+            names::object_name(kind_name).map_err(|f| entry.error(f, "by"))?,
+        ),
+        None => (
+            None,
+            names::kebab(&by_text).map_err(|f| entry.error(f, "by"))?,
+        ),
+    };
+    if by == "self" && module.is_none() {
         let who = checked_text(&mut entry, "who", names::field_name)?;
         if !kind.fields.iter().any(|f| f.name == who) {
             return Err(entry.error(Fault::SheetEntryUnknown, "who"));
@@ -97,6 +126,7 @@ fn membership_rule(mut entry: Section, kind: &KindSource) -> Result<Sees, FspErr
     }
     entry.finish()?;
     Ok(Sees::Via {
+        module,
         membership: by,
         link,
         who,
