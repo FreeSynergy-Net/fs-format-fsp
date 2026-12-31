@@ -94,6 +94,10 @@ faults! {
     ChoicesMissing => "choices-missing", "choice without choices";
     /// `choices` on a field that is not a choice.
     ChoicesMisplaced => "choices-misplaced", "choices on a field that is no choice";
+    /// `basic = "object"` names an object kind the format does not hold (`object = "..."`).
+    ObjectUnknown => "object-unknown", "object kind the format does not hold";
+    /// `object` on a field that is no object.
+    ObjectMisplaced => "object-misplaced", "object on a field that is no object";
     /// A `multiple` field without `max`.
     MultipleWithoutMax => "multiple-without-max", "multiple without max";
     /// A `multiple` field with `required`, `read_only` or `target`, or of type `reference`; or `max` without `multiple`.

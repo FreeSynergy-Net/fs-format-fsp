@@ -3,7 +3,7 @@
 //! Pattern: Interpreter - one table walked once; the `basic` words map onto the closed field types and nothing else.
 //!
 //! `basic` maps: `integer` to `Int`, `name` to `Name` (a kebab name), `text` to `Text`, `multilineText` to `FreeText`, `dateTime` to `Utc`, `date` to `Date`, `localDateTime` to `Local`, `flag` to `Bool`, `choice` to an enum of
-//! its `choices`, `reference` to `Ref` (with its `target`). Every other word, `mediaType` among them, is `basic-unknown`.
+//! its `choices`, `object` to `Object` (the `object` key names a kind of the closed `ObjectKind` list), `reference` to `Ref` (with its `target`). Every other word, `mediaType` among them, is `basic-unknown`.
 //! `unique = true` (a plain field of a kind only) is the key by which the host keeps one live record per value: text, name, choice, integer and
 //! reference accept it; a `multiple` field or any other type is refused with `field-unique-not-scalar`.
 //! The field's `label` is checked as a text key and not carried: the forms show it, the host builds no label.
@@ -15,7 +15,7 @@ use crate::read::{checked_optional, checked_text};
 use crate::table::Section;
 use crate::{
     ComputedWord, Fault, FieldData, FieldHistory, FieldType, FspError, GoneWord, MAX_PART_ROWS,
-    PartSource, names,
+    ObjectKind, PartSource, names,
 };
 
 /// The names the host adds to every table itself.
@@ -66,6 +66,7 @@ fn basic(section: &mut Section) -> Result<FieldType, FspError> {
         "flag" => FieldType::Bool,
         "reference" => FieldType::Ref,
         "choice" => FieldType::Enum(Vec::new()),
+        "object" => FieldType::Object(object_kind(section)?),
         _ => return Err(section.error(Fault::BasicUnknown, "basic")),
     };
     if matches!(field_type, FieldType::Enum(_)) {
@@ -74,7 +75,16 @@ fn basic(section: &mut Section) -> Result<FieldType, FspError> {
     if section.has("choices") {
         return Err(section.error(Fault::ChoicesMisplaced, "choices"));
     }
+    if !matches!(field_type, FieldType::Object(_)) && section.has("object") {
+        return Err(section.error(Fault::ObjectMisplaced, "object"));
+    }
     Ok(field_type)
+}
+
+/// The `object` key of an object field: one kind of the closed list (`Place`, `Bounds`); a missing key is `key-missing`, any other word `object-unknown`.
+fn object_kind(section: &mut Section) -> Result<ObjectKind, FspError> {
+    let word = section.text("object")?;
+    ObjectKind::from_word(&word).ok_or_else(|| section.error(Fault::ObjectUnknown, "object"))
 }
 
 fn choices(section: &mut Section) -> Result<Vec<String>, FspError> {

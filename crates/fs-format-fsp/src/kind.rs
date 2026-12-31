@@ -5,8 +5,8 @@
 
 use crate::AiAccess;
 use crate::FieldHistory;
-use crate::Sees;
 use crate::part::{ColumnNames, OneOf};
+use crate::{ObjectKind, Sees};
 
 /// The closed set of field types a sheet may name.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,6 +37,8 @@ pub enum FieldType {
     Ref,
     /// One of a fixed list of words.
     Enum(Vec<String>),
+    /// A value object of the object family (`basic = "object"`, `object = "Place"`): the host stores it in typed object slots and the object's own check runs on write and read.
+    Object(ObjectKind),
 }
 
 /// One field of a kind or part, as the sheet says it.

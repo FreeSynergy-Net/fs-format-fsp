@@ -44,6 +44,7 @@ mod member_check;
 mod model;
 mod name_value;
 mod names;
+mod object_kind;
 mod offers;
 mod part;
 mod part_check;
@@ -83,6 +84,7 @@ pub use model::{
 };
 pub use name_value::is_name_value;
 pub use names::to_kebab;
+pub use object_kind::ObjectKind;
 pub use offers::{
     KindOffers, PART_READ_WORDS, PART_WRITE_WORDS, PartOffer, SET_WORDS, VALUE_KINDS, offers_of,
     value_kind,

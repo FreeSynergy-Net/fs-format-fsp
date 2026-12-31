@@ -33,7 +33,7 @@ pub const PART_READ_WORDS: [&str; 1] = ["items"];
 pub const PART_WRITE_WORDS: [&str; 4] = ["item.put", "item.move", "item.remove", "items_apply"];
 
 /// The value kind words, in the vocabulary of the role registry.
-pub const VALUE_KINDS: [&str; 12] = [
+pub const VALUE_KINDS: [&str; 13] = [
     "text",
     "free-text",
     "int",
@@ -46,6 +46,7 @@ pub const VALUE_KINDS: [&str; 12] = [
     "ref",
     "name",
     "choice",
+    "object",
 ];
 
 /// The value kind word of a field type. No wildcard: a new [`FieldType`] is a compile error here until it is mapped, and the
@@ -65,6 +66,7 @@ pub const fn value_kind(field_type: &FieldType) -> &'static str {
         FieldType::Iri => "iri",
         FieldType::Ref => "ref",
         FieldType::Enum(_) => "choice",
+        FieldType::Object(_) => "object",
     }
 }
 

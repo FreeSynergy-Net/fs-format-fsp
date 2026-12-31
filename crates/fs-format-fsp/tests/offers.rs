@@ -7,7 +7,7 @@ mod offers_common;
 use std::collections::BTreeSet;
 
 use common::{sheet, with_kind};
-use fs_format_fsp::{FieldType, VALUE_KINDS, offers_of, value_kind};
+use fs_format_fsp::{FieldType, ObjectKind, VALUE_KINDS, offers_of, value_kind};
 use offers_common::{MESSAGE, document_fixed, first, item_words, kind_named, part, words};
 
 #[test]
@@ -192,6 +192,7 @@ fn every_field_type_has_a_value_kind() {
         (FieldType::Iri, "iri"),
         (FieldType::Ref, "ref"),
         (FieldType::Enum(vec!["a".into()]), "choice"),
+        (FieldType::Object(ObjectKind::Place), "object"),
     ];
     // a variant added to `FieldType` without a row here fails to compile in `value_kind` (no wildcard) and, with the
     // exhaustive match below, here
@@ -208,7 +209,8 @@ fn every_field_type_has_a_value_kind() {
             | FieldType::Real
             | FieldType::Iri
             | FieldType::Ref
-            | FieldType::Enum(_) => {}
+            | FieldType::Enum(_)
+            | FieldType::Object(_) => {}
         }
         assert_eq!(value_kind(field_type), *word);
         assert!(VALUE_KINDS.contains(word));
