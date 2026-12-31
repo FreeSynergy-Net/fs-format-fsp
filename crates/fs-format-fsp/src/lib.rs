@@ -59,6 +59,7 @@ mod read_part;
 mod read_sees;
 mod read_sets;
 mod read_written;
+mod sees;
 mod service;
 mod shadow;
 mod store;
@@ -74,10 +75,7 @@ pub use fsp::{Fsp, parse, parse_module, parse_program, parse_program_command};
 pub use header::Role;
 pub use history::{FieldHistory, Finite, Renamed, Scalar};
 pub use host_pattern::HostPattern;
-pub use kind::Holder;
-pub use kind::{
-    ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, Sees, WordSet,
-};
+pub use kind::{ComputedWord, FieldData, FieldType, GoneWord, KindSource, PartSource, WordSet};
 pub use member::{CompareKey, Member};
 pub use model::{
     Access, CommandSource, Help, ModuleSheet, ParamSource, ParamSourceForm, Policy, PolicyRule,
@@ -93,6 +91,7 @@ pub use part::{ColumnNames, OneOf};
 pub use program_model::{Component, Frontend, ModuleNeed, ProgramFile};
 pub use program_names::{ComponentId, DescriptionPath, IconName, TextKey};
 pub use read_sees::SEES_MOST;
+pub use sees::{Holder, Sees};
 pub use service::ServiceSpec;
 pub use store::{ServedBy, Store};
 

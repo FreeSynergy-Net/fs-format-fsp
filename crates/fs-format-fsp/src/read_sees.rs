@@ -1,4 +1,4 @@
-//! Reading the `sees` of one kind: who sees a record (the owner, a flag, a flag only through a projection, a membership).
+//! Reading the `sees` of one kind: who sees a record (the owner, a flag, a flag only through a projection, a membership, the parent).
 //!
 //! Pattern: Interpreter - an array of tables walked once; each entry maps onto one closed shape of [`Sees`].
 
@@ -42,6 +42,17 @@ pub const SEES_MOST: usize = 4;
 fn sees_entry(mut entry: Section, kind: &KindSource) -> Result<Sees, FspError> {
     if entry.has("by") {
         return membership_rule(entry, kind);
+    }
+    if entry.has("parent") {
+        // `{ parent = true }`: the record is seen by whoever the parent's own list admits; the kind must follow a parent (its `follows` field).
+        if !entry.flag("parent")? {
+            return Err(entry.error(Fault::SeesUnknown, "parent"));
+        }
+        if kind.follows.is_none() {
+            return Err(entry.error(Fault::SeesParentWithoutFollows, "parent"));
+        }
+        entry.finish()?;
+        return Ok(Sees::Parent);
     }
     if entry.has("via") {
         let via = checked_text(&mut entry, "via", names::field_name)?;

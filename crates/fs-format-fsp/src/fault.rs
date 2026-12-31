@@ -186,6 +186,8 @@ faults! {
     SeesEntryTwice => "sees-entry-twice", "sees entry stands twice";
     /// The same flag stands under both `Flag` (the whole record) and `FlagThrough` (a projection): the whole wins, so the second entry is dead.
     SeesFlagBoth => "sees-flag-both", "sees flag stands both whole and through a projection";
+    /// `sees = [{ parent = true }]` on a kind without a `follows` field: there is no parent to take the sight from.
+    SeesParentWithoutFollows => "sees-parent-without-follows", "sees parent needs a kind with a follows field";
     /// A set the host does not offer.
     SetUnknown => "set-unknown", "set the host does not offer";
     /// A set version the host does not offer.
